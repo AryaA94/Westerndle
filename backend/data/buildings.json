@@ -1,0 +1,1205 @@
+{
+  "_note": "Coordinates come from OpenStreetMap (run tools/osm_sync.py to refresh). Floor counts marked 'floors' in 'verified' are from OpenStreetMap too. year_built, and any floor count not marked verified, were written from memory and should be checked against Western's facilities pages. Zones are computed from position by tools/osm_sync.py. 'photo' is a path under frontend/public/ and needs a matching 'photo_credit'.",
+  "buildings": [
+    {
+      "id": "uc",
+      "name": "University College",
+      "aliases": [
+        "UC"
+      ],
+      "lat": 43.00862,
+      "lon": -81.27326,
+      "category": "Academic",
+      "year_built": 1924,
+      "floors": 3,
+      "osm_name": "University College",
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "Core",
+      "photo": "uc.jpg",
+      "photo_credit": "Balcer, CC BY 2.5, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:University_College_Building_University_of_Western_Ontario_1.jpg",
+      "photo_focus": [
+        0.76,
+        0.4
+      ]
+    },
+    {
+      "id": "mc",
+      "name": "Middlesex College",
+      "aliases": [
+        "MC"
+      ],
+      "lat": 43.00938,
+      "lon": -81.27038,
+      "category": "Academic",
+      "year_built": 1959,
+      "floors": 4,
+      "osm_name": "Middlesex College",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Core",
+      "photo": "mc.jpg",
+      "photo_credit": "Better Than Bacon, CC BY 2.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Middlesex_College,_University_of_Western_Ontario.jpg"
+    },
+    {
+      "id": "pab",
+      "name": "Physics and Astronomy Building",
+      "aliases": [
+        "PAB",
+        "Physics"
+      ],
+      "lat": 43.00976,
+      "lon": -81.27261,
+      "category": "Science",
+      "year_built": 1966,
+      "floors": 3,
+      "osm_name": "Physics Building",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Core",
+      "photo": "pab.jpg",
+      "photo_credit": "R.schneider101, CC BY-SA 4.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:UWO_Physics_and_Astronomy_building.jpg"
+    },
+    {
+      "id": "nsc",
+      "name": "Natural Sciences Centre",
+      "aliases": [
+        "NSC"
+      ],
+      "lat": 43.01058,
+      "lon": -81.27313,
+      "category": "Science",
+      "year_built": 1969,
+      "floors": 3,
+      "osm_name": "Natural Sciences Building",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "North",
+      "photo": "nsc.jpg",
+      "photo_credit": "Balcer, CC BY 2.5, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Natural_Sciences_Building_University_of_Western_Ontario_1.jpg",
+      "photo_focus": [
+        0.6,
+        0.55
+      ]
+    },
+    {
+      "id": "bgs",
+      "name": "Biological and Geological Sciences Building",
+      "aliases": [
+        "BGS"
+      ],
+      "lat": 43.01072,
+      "lon": -81.2722,
+      "category": "Science",
+      "year_built": 1971,
+      "floors": 5,
+      "osm_name": "Biological & Geological Sciences",
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "North"
+    },
+    {
+      "id": "chb",
+      "name": "Chemistry Building",
+      "aliases": [
+        "ChB",
+        "Chem"
+      ],
+      "lat": 43.01142,
+      "lon": -81.27276,
+      "category": "Science",
+      "year_built": 1969,
+      "floors": 3,
+      "osm_name": "Chemistry Building",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "North"
+    },
+    {
+      "id": "th",
+      "name": "Thames Hall",
+      "aliases": [
+        "TH"
+      ],
+      "lat": 43.00688,
+      "lon": -81.27437,
+      "category": "Services",
+      "year_built": 1950,
+      "floors": 3,
+      "osm_name": "Thames Hall",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Core",
+      "photo": "th.jpg",
+      "photo_credit": "Flibirigit, CC BY-SA 4.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Thames_Hall_at_the_University_of_Western_Ontario.jpg",
+      "photo_focus": [
+        0.8,
+        0.62
+      ]
+    },
+    {
+      "id": "stvh",
+      "name": "Stevenson Hall",
+      "aliases": [
+        "StvH"
+      ],
+      "lat": 43.00849,
+      "lon": -81.27414,
+      "category": "Academic",
+      "year_built": 1985,
+      "floors": 4,
+      "osm_name": "Stevenson Hall",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Core"
+    },
+    {
+      "id": "lwh",
+      "name": "Lawson Hall",
+      "aliases": [
+        "LwH"
+      ],
+      "lat": 43.00897,
+      "lon": -81.27384,
+      "category": "Academic",
+      "year_built": 1985,
+      "floors": 3,
+      "osm_name": "Lawson Hall",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Core"
+    },
+    {
+      "id": "tc",
+      "name": "Talbot College",
+      "aliases": [
+        "TC"
+      ],
+      "lat": 43.00738,
+      "lon": -81.27062,
+      "category": "Arts",
+      "year_built": 1967,
+      "floors": 5,
+      "osm_name": "Talbot College",
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "Core"
+    },
+    {
+      "id": "mb",
+      "name": "Music Building",
+      "aliases": [
+        "MB",
+        "Don Wright Faculty of Music"
+      ],
+      "lat": 43.00677,
+      "lon": -81.27104,
+      "category": "Arts",
+      "year_built": 1976,
+      "floors": 3,
+      "osm_name": "Music Building",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Core"
+    },
+    {
+      "id": "ucc",
+      "name": "University Community Centre",
+      "aliases": [
+        "UCC",
+        "The Spoke",
+        "The Wave"
+      ],
+      "lat": 43.00868,
+      "lon": -81.27617,
+      "category": "Student Life",
+      "year_built": 1969,
+      "floors": 4,
+      "osm_name": "University Community Center",
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "Core",
+      "photo": "ucc.jpg",
+      "photo_credit": "Adam Bishop, CC BY-SA 4.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:University_Community_Centre,_UWO.jpg"
+    },
+    {
+      "id": "wl",
+      "name": "D.B. Weldon Library",
+      "aliases": [
+        "Weldon",
+        "WL"
+      ],
+      "lat": 43.00773,
+      "lon": -81.27564,
+      "category": "Library",
+      "year_built": 1972,
+      "floors": 5,
+      "osm_name": "Weldon Library",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Core",
+      "photo": "wl.jpg",
+      "photo_credit": "Balcer, CC BY 2.5, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:D_B_Weldon_Library_University_of_Western_Ontario_1.jpg"
+    },
+    {
+      "id": "ssc",
+      "name": "Social Science Centre",
+      "aliases": [
+        "SSC"
+      ],
+      "lat": 43.00932,
+      "lon": -81.27534,
+      "category": "Academic",
+      "year_built": 1974,
+      "floors": 9,
+      "osm_name": "Social Science Center",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Core",
+      "photo": "ssc.jpg",
+      "photo_credit": "Tarekmech, CC BY-SA 3.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Socialscienceuwo.jpg"
+    },
+    {
+      "id": "sh",
+      "name": "Somerville House",
+      "aliases": [
+        "SH"
+      ],
+      "lat": 43.00769,
+      "lon": -81.2741,
+      "category": "Student Life",
+      "year_built": 1929,
+      "floors": 3,
+      "osm_name": "Somerville House",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Core"
+    },
+    {
+      "id": "ahb",
+      "name": "Arthur and Sonia Labatt Health Sciences Building",
+      "aliases": [
+        "HSB",
+        "Labatt Health Sciences"
+      ],
+      "lat": 43.00535,
+      "lon": -81.27286,
+      "category": "Health",
+      "year_built": 2004,
+      "floors": 8,
+      "osm_name": "Health Sciences Building",
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "South"
+    },
+    {
+      "id": "fnb",
+      "name": "FIMS and Nursing Building",
+      "aliases": [
+        "FNB"
+      ],
+      "lat": 43.00605,
+      "lon": -81.27256,
+      "category": "Academic",
+      "year_built": 2005,
+      "floors": 4,
+      "osm_name": "FIMS & Nursing Building",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "South",
+      "photo": "fnb.jpg",
+      "photo_credit": "Shifre, CC BY-SA 4.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Western%27s_FIMS_%26_Nursing_Building.jpg",
+      "photo_focus": [
+        0.45,
+        0.3
+      ]
+    },
+    {
+      "id": "wsrc",
+      "name": "Western Student Recreation Centre",
+      "aliases": [
+        "WSRC",
+        "Rec Centre"
+      ],
+      "lat": 43.00312,
+      "lon": -81.27425,
+      "category": "Athletics",
+      "year_built": 2009,
+      "floors": 3,
+      "osm_name": "Western Student Recreation Centre",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "South"
+    },
+    {
+      "id": "ah",
+      "name": "Alumni Hall",
+      "aliases": [
+        "AH"
+      ],
+      "lat": 43.00594,
+      "lon": -81.27455,
+      "category": "Athletics",
+      "year_built": 1972,
+      "floors": 2,
+      "osm_name": "Alumni Hall",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "South",
+      "photo": "ah.jpg",
+      "photo_credit": "Mikerussell, CC BY-SA 3.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:AlumniHallWestern.jpg",
+      "photo_focus": [
+        0.22,
+        0.45
+      ]
+    },
+    {
+      "id": "vac",
+      "name": "John Labatt Visual Arts Centre",
+      "aliases": [
+        "VAC",
+        "Visual Arts Centre"
+      ],
+      "lat": 43.01087,
+      "lon": -81.26992,
+      "category": "Arts",
+      "year_built": 1994,
+      "floors": 2,
+      "osm_name": "John Labatt Visual Art Centre",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "North"
+    },
+    {
+      "id": "seb",
+      "name": "Spencer Engineering Building",
+      "aliases": [
+        "SEB",
+        "Engineering"
+      ],
+      "lat": 43.00518,
+      "lon": -81.27591,
+      "category": "Engineering",
+      "year_built": 1958,
+      "floors": 4,
+      "osm_name": "Spencer Engineering Building",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "South",
+      "photo": "seb.jpg",
+      "photo_credit": "R.schneider101, CC BY-SA 4.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:SEB_Front_Tower.jpg",
+      "photo_focus": [
+        0.22,
+        0.4
+      ]
+    },
+    {
+      "id": "teb",
+      "name": "Thompson Engineering Building",
+      "aliases": [
+        "TEB"
+      ],
+      "lat": 43.00425,
+      "lon": -81.27533,
+      "category": "Engineering",
+      "year_built": 1990,
+      "floors": 4,
+      "osm_name": "Thompson Engineering Building",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "South"
+    },
+    {
+      "id": "aceb",
+      "name": "Amit Chakma Engineering Building",
+      "aliases": [
+        "ACEB"
+      ],
+      "lat": 43.00423,
+      "lon": -81.27631,
+      "category": "Engineering",
+      "year_built": 2016,
+      "floors": 4,
+      "osm_name": "Amit Chakma Engineering Building",
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "South"
+    },
+    {
+      "id": "cmlp",
+      "name": "Claudette MacKay-Lassonde Pavilion",
+      "aliases": [
+        "CMLP"
+      ],
+      "lat": 43.00499,
+      "lon": -81.27542,
+      "category": "Engineering",
+      "year_built": 2005,
+      "floors": 3,
+      "osm_name": "Claudette Mackay-Lassonde Pavilion",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "South"
+    },
+    {
+      "id": "msb",
+      "name": "Medical Sciences Building",
+      "aliases": [
+        "MSB",
+        "Med Sci"
+      ],
+      "lat": 43.01025,
+      "lon": -81.27457,
+      "category": "Health",
+      "year_built": 1966,
+      "floors": 5,
+      "osm_name": "Medical Sciences Building",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "North"
+    },
+    {
+      "id": "dsb",
+      "name": "Dental Sciences Building",
+      "aliases": [
+        "DSB",
+        "Dental"
+      ],
+      "lat": 43.01102,
+      "lon": -81.27472,
+      "category": "Health",
+      "year_built": 1973,
+      "floors": 5,
+      "osm_name": "Dental Sciences Building",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "North"
+    },
+    {
+      "id": "wirb",
+      "name": "Western Interdisciplinary Research Building",
+      "aliases": [
+        "WIRB"
+      ],
+      "lat": 43.01175,
+      "lon": -81.271,
+      "category": "Research",
+      "year_built": 2011,
+      "floors": 7,
+      "osm_name": "Western Interdisciplinary Research Building",
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "North"
+    },
+    {
+      "id": "ivey",
+      "name": "Richard Ivey Building",
+      "aliases": [
+        "Ivey",
+        "Ivey Business School"
+      ],
+      "lat": 43.00443,
+      "lon": -81.27804,
+      "category": "Academic",
+      "year_built": 2013,
+      "floors": 4,
+      "osm_name": "Richard Ivey Building",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "South",
+      "photo": "ivey.jpg",
+      "photo_credit": "Chad0119, CC BY-SA 4.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Ivey_Business_School_.jpg",
+      "photo_focus": [
+        0.6,
+        0.62
+      ]
+    },
+    {
+      "id": "robarts",
+      "name": "Robarts Research Institute",
+      "aliases": [
+        "Robarts"
+      ],
+      "lat": 43.01184,
+      "lon": -81.27372,
+      "category": "Research",
+      "year_built": 1986,
+      "floors": 5,
+      "osm_name": "Robarts Research Institute",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "North",
+      "photo": "robarts.jpg",
+      "photo_credit": "JE_at_UWO, public domain, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Robartsri.jpg"
+    },
+    {
+      "id": "ta",
+      "name": "Thompson Arena",
+      "aliases": [
+        "Thompson Rec",
+        "Arena"
+      ],
+      "lat": 43.00305,
+      "lon": -81.27543,
+      "category": "Athletics",
+      "year_built": 1975,
+      "floors": 2,
+      "osm_name": "Thompson Arena",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "South"
+    },
+    {
+      "id": "ssb",
+      "name": "Support Services Building",
+      "aliases": [
+        "SSB"
+      ],
+      "lat": 43.01055,
+      "lon": -81.27854,
+      "category": "Services",
+      "year_built": 2003,
+      "floors": 6,
+      "osm_name": "Support Services Building",
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "North"
+    },
+    {
+      "id": "smh",
+      "name": "Saugeen-Maitland Hall",
+      "aliases": [
+        "Saugeen",
+        "SMH"
+      ],
+      "lat": 43.01148,
+      "lon": -81.27907,
+      "category": "Residence",
+      "year_built": 1969,
+      "floors": 13,
+      "osm_name": "Saugeen Maitland Hall (Residence)",
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "Residence",
+      "photo": "smh.jpg",
+      "photo_credit": "Rawr, CC BY-SA 3.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Saugeen-Maitland_Hall.jpg"
+    },
+    {
+      "id": "dh",
+      "name": "Delaware Hall",
+      "aliases": [
+        "Delaware"
+      ],
+      "lat": 43.00865,
+      "lon": -81.26891,
+      "category": "Residence",
+      "year_built": 1960,
+      "floors": 4,
+      "osm_name": "Delaware Hall (Residence)",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Residence"
+    },
+    {
+      "id": "msh",
+      "name": "Medway-Sydenham Hall",
+      "aliases": [
+        "Med-Syd",
+        "Medsyd"
+      ],
+      "lat": 43.00767,
+      "lon": -81.26434,
+      "category": "Residence",
+      "year_built": 1966,
+      "floors": 4,
+      "osm_name": [
+        "Medway Hall (Residence)",
+        "Sydenham Hall (Residence)"
+      ],
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Residence",
+      "photo": "msh.jpg",
+      "photo_credit": "Philip Rees, CC BY-SA 3.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Medway_Quad.JPG",
+      "photo_focus": [
+        0.55,
+        0.32
+      ]
+    },
+    {
+      "id": "eh",
+      "name": "Elgin Hall",
+      "aliases": [
+        "Elgin"
+      ],
+      "lat": 43.00831,
+      "lon": -81.26495,
+      "category": "Residence",
+      "year_built": 2002,
+      "floors": 6,
+      "osm_name": "Elgin Hall (Residence)",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Residence"
+    },
+    {
+      "id": "oh",
+      "name": "Ontario Hall",
+      "aliases": [
+        "Ontario"
+      ],
+      "lat": 43.00043,
+      "lon": -81.27927,
+      "category": "Residence",
+      "year_built": 2004,
+      "floors": 9,
+      "osm_name": "Ontario Hall",
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Residence"
+    },
+    {
+      "id": "huron",
+      "name": "Huron University College",
+      "aliases": [
+        "Huron",
+        "Huron University"
+      ],
+      "lat": 43.00871,
+      "lon": -81.27837,
+      "category": "Academic",
+      "year_built": 1951,
+      "floors": 3,
+      "osm_name": "Huron University College",
+      "affiliate": true,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Affiliate"
+    },
+    {
+      "id": "brescia",
+      "name": "Brescia University College",
+      "aliases": [
+        "Brescia"
+      ],
+      "lat": 43.00389,
+      "lon": -81.28333,
+      "category": "Academic",
+      "year_built": 1925,
+      "floors": 4,
+      "osm_name": "Brescia University College",
+      "affiliate": true,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Affiliate",
+      "photo": "brescia.jpg",
+      "photo_credit": "Ken Eckert, CC BY-SA 4.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Brescia_Campus_at_University_of_Western_Ontario.jpg"
+    },
+    {
+      "id": "cronyn",
+      "name": "Cronyn Observatory",
+      "aliases": [
+        "Observatory"
+      ],
+      "osm_name": "Cronyn Observatory",
+      "category": "Science",
+      "year_built": 1940,
+      "floors": 2,
+      "lat": 43.00559,
+      "lon": -81.27523,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "South",
+      "photo": "cronyn.jpg",
+      "photo_credit": "Avocet7, CC BY-SA 4.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Cronyn_observatory_building_and_Gibbs_heliochronometer_(sundial).jpg",
+      "photo_focus": [
+        0.55,
+        0.45
+      ]
+    },
+    {
+      "id": "wssb",
+      "name": "Western Student Services Building",
+      "aliases": [
+        "WSSB",
+        "Student Services"
+      ],
+      "osm_name": "Western Student Services Building",
+      "category": "Services",
+      "year_built": 2006,
+      "floors": 4,
+      "lat": 43.00822,
+      "lon": -81.27662,
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "Core"
+    },
+    {
+      "id": "essex",
+      "name": "Essex Hall",
+      "aliases": [
+        "Essex"
+      ],
+      "osm_name": "Essex Hall",
+      "category": "Residence",
+      "year_built": 2003,
+      "floors": 8,
+      "lat": 43.00134,
+      "lon": -81.27563,
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "Residence"
+    },
+    {
+      "id": "bayfield",
+      "name": "Bayfield Hall",
+      "aliases": [
+        "Bayfield"
+      ],
+      "osm_name": "Bayfield Hall (Residence)",
+      "category": "Residence",
+      "year_built": 1969,
+      "floors": 14,
+      "lat": 43.01266,
+      "lon": -81.27878,
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "Residence"
+    },
+    {
+      "id": "arts",
+      "name": "Arts and Humanities Building",
+      "aliases": [
+        "AHB",
+        "Arts & Humanities"
+      ],
+      "osm_name": "Arts & Humanities",
+      "category": "Academic",
+      "year_built": 1966,
+      "floors": 4,
+      "lat": 43.0074,
+      "lon": -81.27288,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Core",
+      "photo": "arts.jpg",
+      "photo_credit": "Emmaclarke85, CC BY-SA 4.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Arts_and_Humanities_Building.jpg",
+      "photo_focus": [
+        0.3,
+        0.38
+      ]
+    },
+    {
+      "id": "law",
+      "name": "Law Building",
+      "aliases": [
+        "Law School",
+        "Josephine Spencer Niblett",
+        "Law"
+      ],
+      "osm_name": "Law School",
+      "category": "Academic",
+      "year_built": 1973,
+      "floors": 3,
+      "lat": 43.00659,
+      "lon": -81.2761,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Core",
+      "photo": "law.jpg",
+      "photo_credit": "Mikerussell, CC BY-SA 3.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:WesternLawBldg.jpg",
+      "photo_focus": [
+        0.85,
+        0.42
+      ]
+    },
+    {
+      "id": "mcintosh",
+      "name": "McIntosh Gallery",
+      "aliases": [
+        "McIntosh",
+        "Art Gallery"
+      ],
+      "osm_name": "McIntosh Art Gallery",
+      "category": "Arts",
+      "year_built": 1942,
+      "floors": 2,
+      "lat": 43.00949,
+      "lon": -81.27343,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Core",
+      "photo": "mcintosh.jpg",
+      "photo_credit": "Adam Bishop, CC BY-SA 4.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:McIntosh_Gallery_UWO.jpg",
+      "photo_focus": [
+        0.55,
+        0.5
+      ]
+    },
+    {
+      "id": "taylor",
+      "name": "Taylor Library",
+      "aliases": [
+        "Allyn and Betty Taylor Library",
+        "Taylor"
+      ],
+      "osm_name": "Taylor Library",
+      "category": "Library",
+      "year_built": 1991,
+      "floors": 4,
+      "lat": 43.01109,
+      "lon": -81.27339,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "North",
+      "photo": "taylor.jpg",
+      "photo_credit": "Tarekmech, CC BY-SA 3.0, via Wikimedia Commons",
+      "photo_source": "https://commons.wikimedia.org/wiki/File:Tayloruwo.jpg",
+      "photo_mode": false
+    },
+    {
+      "id": "wsc",
+      "name": "Western Science Centre",
+      "aliases": [
+        "WSC",
+        "Science Centre"
+      ],
+      "osm_name": "Western Science Centre",
+      "category": "Science",
+      "year_built": 2003,
+      "floors": 4,
+      "lat": 43.00993,
+      "lon": -81.27146,
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "Core"
+    },
+    {
+      "id": "elborn",
+      "name": "Elborn College",
+      "aliases": [
+        "EC",
+        "Elborn"
+      ],
+      "osm_name": "Elborn College",
+      "category": "Health",
+      "year_built": 1983,
+      "floors": 3,
+      "lat": 43.0028,
+      "lon": -81.27834,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "South"
+    },
+    {
+      "id": "kresge",
+      "name": "Kresge Building",
+      "aliases": [
+        "KB",
+        "Kresge"
+      ],
+      "osm_name": "Kresge Building",
+      "category": "Health",
+      "year_built": 1975,
+      "floors": 4,
+      "lat": 43.01033,
+      "lon": -81.27382,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "North"
+    },
+    {
+      "id": "schmeichel",
+      "name": "Ronald D. Schmeichel Building",
+      "aliases": [
+        "Schmeichel",
+        "Schmeichel Building for Entrepreneurship and Innovation"
+      ],
+      "osm_name": "Ronald D. Schmeichel Building for Entrepreneurship and Innovation",
+      "category": "Academic",
+      "year_built": 2023,
+      "floors": 4,
+      "lat": 43.0074,
+      "lon": -81.27629,
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "Core"
+    },
+    {
+      "id": "hsa",
+      "name": "Health Sciences Addition",
+      "aliases": [
+        "HSA"
+      ],
+      "osm_name": "Health Sciences Addition",
+      "category": "Health",
+      "year_built": 1990,
+      "floors": 4,
+      "lat": 43.01089,
+      "lon": -81.27393,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "North"
+    },
+    {
+      "id": "collip",
+      "name": "Collip Medical Research Building",
+      "aliases": [
+        "Collip",
+        "Collip Building"
+      ],
+      "osm_name": "Collip Medical Research Building",
+      "category": "Research",
+      "year_built": 1960,
+      "floors": 3,
+      "lat": 43.01027,
+      "lon": -81.27146,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "North"
+    },
+    {
+      "id": "siebens",
+      "name": "Siebens-Drake Research Institute",
+      "aliases": [
+        "Siebens Centre",
+        "SDRI",
+        "Siebens"
+      ],
+      "osm_name": "Siebens Centre",
+      "category": "Research",
+      "year_built": 1992,
+      "floors": 4,
+      "lat": 43.0108,
+      "lon": -81.2761,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "North"
+    },
+    {
+      "id": "perth",
+      "name": "Perth Hall",
+      "aliases": [
+        "Perth"
+      ],
+      "osm_name": "Perth Hall",
+      "category": "Residence",
+      "year_built": 2003,
+      "floors": 5,
+      "lat": 42.99982,
+      "lon": -81.27707,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Residence"
+    },
+    {
+      "id": "london",
+      "name": "London Hall",
+      "aliases": [
+        "London"
+      ],
+      "osm_name": "London Hall",
+      "category": "Residence",
+      "year_built": 2005,
+      "floors": 6,
+      "lat": 42.99988,
+      "lon": -81.27565,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Residence"
+    },
+    {
+      "id": "lambton",
+      "name": "Lambton Hall",
+      "aliases": [
+        "Lambton"
+      ],
+      "osm_name": "Lambton Hall (Residence)",
+      "category": "Residence",
+      "year_built": 1999,
+      "floors": 8,
+      "lat": 43.01346,
+      "lon": -81.27766,
+      "verified": [
+        "coordinates",
+        "floors"
+      ],
+      "zone": "Residence"
+    },
+    {
+      "id": "ausable",
+      "name": "Ausable Hall",
+      "aliases": [
+        "Ausable"
+      ],
+      "osm_name": "Ausable Hall (Residence)",
+      "category": "Residence",
+      "year_built": 2017,
+      "floors": 8,
+      "lat": 43.01205,
+      "lon": -81.28022,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Residence"
+    },
+    {
+      "id": "beaver",
+      "name": "Beaver Hall",
+      "aliases": [
+        "Beaver"
+      ],
+      "osm_name": "Beaver Hall (Residence)",
+      "category": "Residence",
+      "year_built": 1999,
+      "floors": 6,
+      "lat": 43.01226,
+      "lon": -81.27972,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Residence"
+    },
+    {
+      "id": "burnlea",
+      "name": "Burnlea Hall",
+      "aliases": [
+        "Burnlea"
+      ],
+      "osm_name": "Burnlea Hall",
+      "category": "Residence",
+      "year_built": 1965,
+      "floors": 3,
+      "lat": 43.00747,
+      "lon": -81.2792,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Residence"
+    },
+    {
+      "id": "hellmuth",
+      "name": "Hellmuth Hall",
+      "aliases": [
+        "Hellmuth"
+      ],
+      "osm_name": "Hellmuth Hall",
+      "category": "Residence",
+      "year_built": 1961,
+      "floors": 4,
+      "lat": 43.00828,
+      "lon": -81.27959,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Residence"
+    },
+    {
+      "id": "southhall",
+      "name": "South Hall (Huron)",
+      "aliases": [
+        "South Hall",
+        "Huron South Hall"
+      ],
+      "osm_name": "South Hall",
+      "category": "Residence",
+      "year_built": 1965,
+      "floors": 3,
+      "lat": 43.00791,
+      "lon": -81.27976,
+      "verified": [
+        "coordinates"
+      ],
+      "zone": "Residence"
+    }
+  ]
+}

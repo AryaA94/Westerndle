@@ -1,0 +1,201 @@
+{
+  "_note": "Freely licensed photos from Wikimedia Commons. Run tools/fetch_photos.py to download them. 'focus' (optional) is where photo mode's first close-up is centred, as fractions of the photo's width and height; use it to keep a name sign out of the opening views. 'photo_mode': false keeps a photo out of photo mode (end screen only), e.g. when it's mostly a name sign.",
+  "photos": [
+    {
+      "building": "uc",
+      "file": "University College Building University of Western Ontario 1.jpg",
+      "author": "Balcer",
+      "licence": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:University_College_Building_University_of_Western_Ontario_1.jpg",
+      "focus": [
+        0.76,
+        0.4
+      ]
+    },
+    {
+      "building": "mc",
+      "file": "Middlesex College, University of Western Ontario.jpg",
+      "author": "Better Than Bacon",
+      "licence": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Middlesex_College,_University_of_Western_Ontario.jpg"
+    },
+    {
+      "building": "pab",
+      "file": "UWO Physics and Astronomy building.jpg",
+      "author": "R.schneider101",
+      "licence": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:UWO_Physics_and_Astronomy_building.jpg"
+    },
+    {
+      "building": "nsc",
+      "file": "Natural Sciences Building University of Western Ontario 1.jpg",
+      "author": "Balcer",
+      "licence": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:Natural_Sciences_Building_University_of_Western_Ontario_1.jpg",
+      "focus": [
+        0.6,
+        0.55
+      ]
+    },
+    {
+      "building": "th",
+      "file": "Thames Hall at the University of Western Ontario.jpg",
+      "author": "Flibirigit",
+      "licence": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Thames_Hall_at_the_University_of_Western_Ontario.jpg",
+      "focus": [
+        0.8,
+        0.62
+      ]
+    },
+    {
+      "building": "ucc",
+      "file": "University Community Centre, UWO.jpg",
+      "author": "Adam Bishop",
+      "licence": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:University_Community_Centre,_UWO.jpg"
+    },
+    {
+      "building": "wl",
+      "file": "D B Weldon Library University of Western Ontario 1.jpg",
+      "author": "Balcer",
+      "licence": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:D_B_Weldon_Library_University_of_Western_Ontario_1.jpg"
+    },
+    {
+      "building": "ssc",
+      "file": "Socialscienceuwo.jpg",
+      "author": "Tarekmech",
+      "licence": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Socialscienceuwo.jpg"
+    },
+    {
+      "building": "ah",
+      "file": "AlumniHallWestern.jpg",
+      "author": "Mikerussell",
+      "licence": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:AlumniHallWestern.jpg",
+      "focus": [
+        0.22,
+        0.45
+      ]
+    },
+    {
+      "building": "seb",
+      "file": "SEB Front Tower.jpg",
+      "author": "R.schneider101",
+      "licence": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:SEB_Front_Tower.jpg",
+      "focus": [
+        0.22,
+        0.4
+      ]
+    },
+    {
+      "building": "fnb",
+      "file": "Western's FIMS & Nursing Building.jpg",
+      "author": "Shifre",
+      "licence": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Western%27s_FIMS_%26_Nursing_Building.jpg",
+      "focus": [
+        0.45,
+        0.3
+      ]
+    },
+    {
+      "building": "ivey",
+      "file": "Ivey Business School .jpg",
+      "author": "Chad0119",
+      "licence": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ivey_Business_School_.jpg",
+      "focus": [
+        0.6,
+        0.62
+      ]
+    },
+    {
+      "building": "robarts",
+      "file": "Robartsri.jpg",
+      "author": "JE_at_UWO",
+      "licence": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Robartsri.jpg"
+    },
+    {
+      "building": "smh",
+      "file": "Saugeen-Maitland Hall.jpg",
+      "author": "Rawr",
+      "licence": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Saugeen-Maitland_Hall.jpg"
+    },
+    {
+      "building": "msh",
+      "file": "Medway Quad.JPG",
+      "author": "Philip Rees",
+      "licence": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Medway_Quad.JPG",
+      "focus": [
+        0.55,
+        0.32
+      ]
+    },
+    {
+      "building": "brescia",
+      "file": "Brescia Campus at University of Western Ontario.jpg",
+      "author": "Ken Eckert",
+      "licence": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Brescia_Campus_at_University_of_Western_Ontario.jpg"
+    },
+    {
+      "building": "cronyn",
+      "file": "Cronyn observatory building and Gibbs heliochronometer (sundial).jpg",
+      "author": "Avocet7",
+      "licence": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cronyn_observatory_building_and_Gibbs_heliochronometer_(sundial).jpg",
+      "focus": [
+        0.55,
+        0.45
+      ]
+    },
+    {
+      "building": "arts",
+      "file": "Arts and Humanities Building.jpg",
+      "author": "Emmaclarke85",
+      "licence": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Arts_and_Humanities_Building.jpg",
+      "focus": [
+        0.3,
+        0.38
+      ]
+    },
+    {
+      "building": "mcintosh",
+      "file": "McIntosh Gallery UWO.jpg",
+      "author": "Adam Bishop",
+      "licence": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:McIntosh_Gallery_UWO.jpg",
+      "focus": [
+        0.55,
+        0.5
+      ]
+    },
+    {
+      "building": "taylor",
+      "file": "Tayloruwo.jpg",
+      "author": "Tarekmech",
+      "licence": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tayloruwo.jpg",
+      "photo_mode": false
+    },
+    {
+      "building": "law",
+      "file": "WesternLawBldg.jpg",
+      "author": "Mikerussell",
+      "licence": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:WesternLawBldg.jpg",
+      "focus": [
+        0.85,
+        0.42
+      ]
+    }
+  ]
+}
