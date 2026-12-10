@@ -1,7 +1,7 @@
 import { Modal } from "./Modal";
 import { Tile } from "./Tile";
 
-export function HelpModal({ maxGuesses, onClose }: { maxGuesses: number; onClose: () => void }) {
+export function HelpModal({ maxGuesses, photoGuesses, onClose }: { maxGuesses: number; photoGuesses: number; onClose: () => void }) {
   return (
     <Modal title="How to play" onClose={onClose}>
       <div className="space-y-3 text-sm leading-relaxed">
@@ -25,7 +25,7 @@ export function HelpModal({ maxGuesses, onClose }: { maxGuesses: number; onClose
           <li>The distance and arrow point from your guess to the answer. <b>Near</b> is how close you are across campus.</li>
         </ul>
         <p>
-          <b>📷 Photo</b> mode starts on a blurry close-up of a building. Every miss zooms out a little more.
+          <b>📷 Photo</b> mode starts on a blurry close-up of a building, with {photoGuesses} guesses. Every miss zooms out a little more.
         </p>
         <p>
           <b>🔥 Endless</b>: buildings back to back with just 3 guesses each, and a new clue after every miss. See how many you can get in a row; one miss ends the run.

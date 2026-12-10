@@ -103,7 +103,7 @@ export function Landing(props: {
               style={{ animationDelay: "80ms" }}
             >
               <img
-                src={api.photoUrl(daily.puzzle, photoGame?.status === "playing" || !photoGame ? photoGame?.guesses.length ?? 0 : daily.maxGuesses - 1)}
+                src={api.photoUrl(daily.puzzle, photoGame?.status === "playing" || !photoGame ? photoGame?.guesses.length ?? 0 : daily.photoMaxGuesses - 1, daily.photoMaxGuesses)}
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
               />
@@ -182,7 +182,7 @@ const SQUARE: Record<Match, string> = {
 
 /** Your guesses as a grid of coloured squares, like a share card. Empty slots before you've played. */
 function ResultGrid({ game }: { game?: GameState }) {
-  const rows = game?.maxGuesses ?? 8;
+  const rows = game?.maxGuesses ?? 7;
   return (
     // On phones the empty grid is just clutter, so it only shows once there's a result.
     <div

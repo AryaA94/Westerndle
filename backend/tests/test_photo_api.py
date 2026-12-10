@@ -9,7 +9,7 @@ from PIL import Image
 
 from app import puzzle as pz
 from app.db import DATA_FILE
-from app.main import MAX_GUESSES, create_app
+from app.main import PHOTO_GUESSES, create_app
 
 WITH_PHOTOS = {"uc", "mc", "wl"}
 TOO_SMALL = "ssc"  # has a photo, but too narrow for photo mode
@@ -71,14 +71,14 @@ def test_photo_marked_off_stays_out_of_photo_mode(photo_client):
 
 
 def test_photo_views_are_jpegs_for_every_level(photo_client):
-    for level in (0, MAX_GUESSES - 1):
+    for level in (0, PHOTO_GUESSES - 1):
         r = photo_client.get(f"/api/photo/{today()}/{level}")
         assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
         assert Image.open(io.BytesIO(r.content)).format == "JPEG"
 
 
 def test_photo_view_rejects_bad_level_and_old_puzzle(photo_client):
-    assert photo_client.get(f"/api/photo/{today()}/{MAX_GUESSES}").status_code == 422
+    assert photo_client.get(f"/api/photo/{today()}/-1").status_code == 422
     assert photo_client.get(f"/api/photo/{today() - 5}/0").status_code == 409
 
 
@@ -87,7 +87,7 @@ def test_photo_mode_unavailable_without_photos(client):
 
 
 def test_reveal_gives_the_full_photo_url(photo_client):
-    body = {"mode": "photo", "puzzle": today(), "guesses": MAX_GUESSES}
+    body = {"mode": "photo", "puzzle": today(), "guesses": PHOTO_GUESSES}
     a = photo_client.post("/api/reveal", json=body).json()
     assert a["photo"] == f"/api/photos/{a['id']}"
     assert photo_client.get(a["photo"]).status_code == 200
@@ -106,3 +106,23 @@ def test_stats_are_kept_per_mode(photo_client):
     assert photo_client.get(f"/api/stats/{p}").json()["distribution"][3] == 1
     assert photo_client.get(f"/api/stats/{p}").json()["plays"] == 1
 
+
+
+def test_levels_past_the_end_show_the_whole_photo(photo_client):
+    """Games saved when photo mode had 8 guesses ask for levels 6 and 7."""
+    last = photo_client.get(f"/api/photo/{today()}/{PHOTO_GUESSES - 1}").content
+    assert photo_client.get(f"/api/photo/{today()}/7").content == last
+
+
+def test_photo_limits(photo_client):
+    from app.main import PHOTO_HINT_AFTER
+
+    meta = photo_client.get("/api/daily").json()
+    assert (meta["photoMaxGuesses"], meta["photoHintAfter"]) == (PHOTO_GUESSES, PHOTO_HINT_AFTER)
+    body = {"mode": "photo", "puzzle": today(), "guesses": PHOTO_HINT_AFTER - 1}
+    assert photo_client.post("/api/hint", json=body).status_code == 403
+    body["guesses"] = PHOTO_HINT_AFTER
+    assert photo_client.post("/api/hint", json=body).status_code == 200
+    body["guesses"] = PHOTO_GUESSES - 1
+    assert photo_client.post("/api/reveal", json=body).status_code == 403
+    assert len(photo_client.get(f"/api/stats/{today()}?mode=photo").json()["distribution"]) == PHOTO_GUESSES

@@ -1,8 +1,11 @@
 import type { LocalStats } from "../logic";
 import { Modal } from "./Modal";
 
-export function StatsModal(props: { title?: string; stats: LocalStats; highlight?: number; onClose: () => void }) {
-  const { title = "Your stats", stats, highlight, onClose } = props;
+export function StatsModal(props: { title?: string; stats: LocalStats; maxGuesses: number; highlight?: number; onClose: () => void }) {
+  const { title = "Your stats", stats, maxGuesses, highlight, onClose } = props;
+  // One row per guess allowed now, plus any older games that took more (the limit used to be 8).
+  const lastUsed = stats.distribution.reduce((last, n, i) => (n > 0 ? i + 1 : last), 0);
+  const rows = stats.distribution.concat(Array(maxGuesses).fill(0)).slice(0, Math.max(maxGuesses, lastUsed));
   const max = Math.max(1, ...stats.distribution);
   const winPct = stats.played ? Math.round((stats.wins / stats.played) * 100) : 0;
   return (
@@ -21,7 +24,7 @@ export function StatsModal(props: { title?: string; stats: LocalStats; highlight
         ))}
       </div>
       <h3 className="mb-2 text-sm font-semibold">Guess distribution</h3>
-      <Distribution counts={stats.distribution} max={max} highlight={highlight} />
+      <Distribution counts={rows} max={max} highlight={highlight} />
     </Modal>
   );
 }

@@ -35,5 +35,6 @@ export const api = {
     post<{ ok: boolean }>("/results", { mode, puzzle, won, guesses }),
   stats: (puzzle: number, mode: DailyMode = "daily") => call<GlobalStats>(`/stats/${puzzle}?mode=${mode}`),
   /** Photo-mode picture for a zoom level (0 = tightest). Plain URL so the browser can cache it. */
-  photoUrl: (puzzle: number, level: number) => `/api/photo/${puzzle}/${level}`,
+  // ?of= changes when the number of zoom levels does, so browsers don't reuse an old cached crop.
+  photoUrl: (puzzle: number, level: number, levels: number) => `/api/photo/${puzzle}/${level}?of=${levels}`,
 };

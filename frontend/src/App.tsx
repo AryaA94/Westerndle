@@ -90,7 +90,12 @@ export default function App() {
     if (mode !== "streak") {
       setGame(
         storage.dailyGame(mode, daily.puzzle) ?? {
-          mode, puzzle: daily.puzzle, maxGuesses: daily.maxGuesses, hintAfter: daily.hintAfter, guesses: [], status: "playing",
+          mode,
+          puzzle: daily.puzzle,
+          maxGuesses: mode === "photo" ? daily.photoMaxGuesses : daily.maxGuesses,
+          hintAfter: mode === "photo" ? daily.photoHintAfter : daily.hintAfter,
+          guesses: [],
+          status: "playing",
         },
       );
     } else {
@@ -181,12 +186,13 @@ export default function App() {
   const left = game ? game.maxGuesses - game.guesses.length : 0;
   // Endless keeps its own best streak; the stats button shows the classic stats there.
   const statsMode: DailyMode = mode === "photo" ? "photo" : "daily";
+  const statsGuesses = (statsMode === "photo" ? daily?.photoMaxGuesses : daily?.maxGuesses) ?? 7;
 
   const modals = (
     <>
-      {modal === "help" && <HelpModal maxGuesses={daily?.maxGuesses ?? 8} onClose={closeModal} />}
+      {modal === "help" && <HelpModal maxGuesses={daily?.maxGuesses ?? 7} photoGuesses={daily?.photoMaxGuesses ?? 6} onClose={closeModal} />}
       {modal === "stats" && (
-        <StatsModal title={statsMode === "photo" ? "Photo stats" : "Your stats"} stats={storage.stats(statsMode, daily?.maxGuesses ?? 8)} onClose={closeModal} />
+        <StatsModal title={statsMode === "photo" ? "Photo stats" : "Your stats"} stats={storage.stats(statsMode, statsGuesses)} maxGuesses={statsGuesses} onClose={closeModal} />
       )}
     </>
   );

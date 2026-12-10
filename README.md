@@ -5,10 +5,11 @@ day there's a new mystery building. Each guess shows how close you are: the
 campus zone, the building type, the year it was built, how many floors it has,
 and the distance and compass direction to the answer.
 
-- **Daily mode**: one building per day, rolling over at midnight London, ON time. It tracks
+- **Daily mode**: one building per day, 7 guesses, rolling over at midnight London, ON time. It tracks
   your streaks and win %, and shows how everyone else did.
 - **📷 Photo mode**: a second daily puzzle that starts on a blurry close-up of
-  a building and zooms out with every wrong guess.
+  a building and zooms out with every wrong guess. 6 guesses, with the
+  first-letter hint after 4.
 - **🔥 Endless mode**: buildings back to back with 3 guesses each and a new
   clue after every miss, no repeats within a run. One miss ends the run; your
   best streak is saved.
@@ -160,7 +161,7 @@ takes.
 | GET | `/api/yesterday` | Yesterday's daily answer, for the menu |
 | POST | `/api/guess` | Score a guess |
 | POST | `/api/clues` | Free clues unlocked so far |
-| POST | `/api/hint` | First letter of the answer, after 5 guesses |
+| POST | `/api/hint` | First letter of the answer (after 5 guesses daily, 4 in photo mode) |
 | POST | `/api/reveal` | Get the answer once all guesses are used |
 | GET | `/api/photo/{puzzle}/{level}` | Photo-mode picture at a zoom level |
 | GET | `/api/photos/{id}` | A building's full photo (end screen) |

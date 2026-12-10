@@ -69,6 +69,9 @@ export interface DailyMeta {
   hintAfter: number;
   /** Whether the server has building photos, so photo mode can be offered. */
   photoMode: boolean;
+  /** Photo mode's own limits: fewer guesses, since the picture is a big clue. */
+  photoMaxGuesses: number;
+  photoHintAfter: number;
 }
 
 export interface GlobalStats {

@@ -26,11 +26,16 @@ from sqlalchemy.exc import IntegrityError
 from .db import DATA_FILE, PHOTO_DIR, BuildingRow, DailyAnswerRow, PlayRow, init_db, make_engine, play_stats, session_factory
 from .game import Building, score_guess
 
-MAX_GUESSES = 8
-# The first-letter hint unlocks once this many guesses have missed.
-HINT_AFTER = 5
+# Guesses per game. The photo puzzle gets fewer: the picture is itself a big clue.
+DAILY_GUESSES = 7
+PHOTO_GUESSES = 6
 # Endless mode: buildings back to back, fewer guesses each; a miss ends the run.
 STREAK_GUESSES = 3
+# The most any mode allows; saved games from before the limits changed may use up to 8.
+MAX_GUESSES = 8
+# The first-letter hint unlocks once this many guesses have missed (no hint in endless).
+HINT_AFTER = 5
+PHOTO_HINT_AFTER = 4
 
 # Free clues for the classic game, so the first guess isn't a blind shot.
 # (guesses needed, key, label); each unlocks once that many guesses are made.
@@ -56,7 +61,11 @@ Mode = Literal["daily", "photo", "streak", "practice"]
 
 
 def max_guesses(mode: str) -> int:
-    return STREAK_GUESSES if mode == "streak" else MAX_GUESSES
+    return {"daily": DAILY_GUESSES, "photo": PHOTO_GUESSES, "streak": STREAK_GUESSES}.get(mode, DAILY_GUESSES)
+
+
+def hint_after(mode: str) -> int | None:
+    return {"photo": PHOTO_HINT_AFTER, "streak": None}.get(mode, HINT_AFTER)
 
 
 class PracticeIn(BaseModel):
@@ -208,8 +217,10 @@ def create_app(
         return {
             "puzzle": pz.puzzle_number(day),
             "date": day.isoformat(),
-            "maxGuesses": MAX_GUESSES,
+            "maxGuesses": DAILY_GUESSES,
             "hintAfter": HINT_AFTER,
+            "photoMaxGuesses": PHOTO_GUESSES,
+            "photoHintAfter": PHOTO_HINT_AFTER,
             "photoMode": bool(request.app.state.photo_mode_ids),
         }
 
@@ -224,7 +235,7 @@ def create_app(
             "token": pz.make_practice_token(answer, _secret()),
             "maxGuesses": max_guesses(body.mode),
             # No first-letter hint in endless: it would unlock after the last guess.
-            "hintAfter": HINT_AFTER if body.mode == "practice" else None,
+            "hintAfter": hint_after(body.mode),
         }
 
     @app.get("/api/yesterday")
@@ -264,25 +275,29 @@ def create_app(
 
     @app.post("/api/hint")
     def hint(body: RevealIn, request: Request):
-        """First letter of the answer, after HINT_AFTER misses."""
-        if body.mode == "streak":
+        """First letter of the answer, once the mode's hint has unlocked."""
+        after = hint_after(body.mode)
+        if after is None:
             raise HTTPException(403, "endless mode has no first-letter hint")
-        if body.guesses < HINT_AFTER:
-            raise HTTPException(403, f"the hint unlocks after {HINT_AFTER} guesses")
+        if body.guesses < after:
+            raise HTTPException(403, f"the hint unlocks after {after} guesses")
         a = answer_for(request, body.mode, body.puzzle, body.token)
         return {"firstLetter": a.name[0].upper()}
 
     @app.get("/api/photo/{puzzle}/{level}")
     def photo_view(puzzle: int, level: int, request: Request):
-        """Today's photo-mode picture at a zoom level: 0 is the first view, MAX_GUESSES - 1 the whole photo.
+        """Today's photo-mode picture at a zoom level: 0 is the first view, PHOTO_GUESSES - 1 the whole photo.
 
         Like /api/reveal, this trusts the client about how many guesses it has made.
+        Levels past the end show the whole photo, so games saved when photo mode
+        had more guesses still load.
         """
-        if not 0 <= level < MAX_GUESSES:
-            raise HTTPException(422, f"level must be 0-{MAX_GUESSES - 1}")
+        if level < 0:
+            raise HTTPException(422, "level can't be negative")
+        level = min(level, PHOTO_GUESSES - 1)
         b = building_or_404(request, photo_answer_id(request, check_active(puzzle)))
         focus = tuple(b.photo_focus) if b.photo_focus else (0.5, 0.5)
-        jpeg = ph.render(photo_dir / b.photo, level, MAX_GUESSES, focus)
+        jpeg = ph.render(photo_dir / b.photo, level, PHOTO_GUESSES, focus)
         return Response(jpeg, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
 
     @app.get("/api/photos/{building_id}")
@@ -303,7 +318,7 @@ def create_app(
     @app.get("/api/stats/{puzzle}")
     def stats(puzzle: int, mode: Literal["daily", "photo"] = "daily"):
         with Session() as s:
-            return play_stats(s, puzzle, MAX_GUESSES, mode)
+            return play_stats(s, puzzle, max_guesses(mode), mode)
 
     # --- built frontend (production) -------------------------------------------
     static_dir = static_dir or Path(os.environ.get("WESTERNDLE_STATIC", Path(__file__).resolve().parents[2] / "frontend" / "dist"))

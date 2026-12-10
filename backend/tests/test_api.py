@@ -1,5 +1,5 @@
 from app import puzzle as pz
-from app.main import MAX_GUESSES
+from app.main import DAILY_GUESSES, MAX_GUESSES
 
 
 def today():
@@ -16,7 +16,7 @@ def test_buildings_list_hides_attributes(client):
 
 def test_daily_meta(client):
     r = client.get("/api/daily").json()
-    assert r["puzzle"] == today() and r["maxGuesses"] == MAX_GUESSES
+    assert r["puzzle"] == today() and r["maxGuesses"] == DAILY_GUESSES
 
 
 def find_daily_answer(client):
@@ -55,9 +55,9 @@ def test_inactive_puzzle_rejected(client):
 
 
 def test_reveal_requires_all_guesses(client):
-    body = {"mode": "daily", "puzzle": today(), "guesses": MAX_GUESSES - 1}
+    body = {"mode": "daily", "puzzle": today(), "guesses": DAILY_GUESSES - 1}
     assert client.post("/api/reveal", json=body).status_code == 403
-    body["guesses"] = MAX_GUESSES
+    body["guesses"] = DAILY_GUESSES
     r = client.post("/api/reveal", json=body)
     assert r.status_code == 200 and r.json()["id"] == find_daily_answer(client)
 
@@ -153,7 +153,7 @@ def test_streak_starts_over_when_everything_is_excluded(client):
 
 
 def test_practice_still_works_without_a_body(client):
-    assert client.post("/api/practice").json()["maxGuesses"] == 8
+    assert client.post("/api/practice").json()["maxGuesses"] == DAILY_GUESSES
 
 
 def test_yesterday_reveals_the_previous_answer(client):

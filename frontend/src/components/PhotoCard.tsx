@@ -6,7 +6,7 @@ import { api } from "../api";
  * and sharpens. The next image is preloaded before it replaces the current one.
  */
 export function PhotoCard({ puzzle, level, levels }: { puzzle: number; level: number; levels: number }) {
-  const src = api.photoUrl(puzzle, Math.min(level, levels - 1));
+  const src = api.photoUrl(puzzle, Math.min(level, levels - 1), levels);
   const [shown, setShown] = useState<string>();
   const [failed, setFailed] = useState(false);
 
