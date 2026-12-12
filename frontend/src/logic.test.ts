@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyResult, challengeUrl, compareChallenge, emptyStats, finishStreakRound, parseChallenge, streakExclude, formatDistance, formatSize, searchBuildings, shareText, streakShareText } from "./logic";
-import type { Feedback, StreakRun } from "./types";
+import { applyResult, challengeUrl, compareChallenge, emptyStats, finishStreakRound, parseChallenge, upgradeGame, streakExclude, formatDistance, formatSize, searchBuildings, shareText, streakShareText } from "./logic";
+import type { Feedback, GameState, StreakRun } from "./types";
 
 const fb = (over: Partial<Feedback>): Feedback => ({
   buildingId: "x", name: "X", correct: false,
@@ -142,4 +142,18 @@ describe("formatSize", () => {
 it("shows unknown tiles as black squares in the share text", () => {
   const g = fb({ yearBuilt: { value: null, match: "unknown", hint: null } });
   expect(shareText({ puzzle: 1, guesses: [g], won: false, maxGuesses: 7, url: "u" })).toContain("⬜🟪⬛⬜");
+});
+
+describe("upgradeGame", () => {
+  it("gives old saved guesses an unknown size tile instead of crashing", () => {
+    const old = { ...fb({}), floors: { value: 4, match: "close", hint: null } } as unknown as Feedback;
+    delete (old as Partial<Feedback>).size;
+    const game = { mode: "daily", puzzle: 1, maxGuesses: 7, hintAfter: 5, guesses: [old], status: "playing" } as GameState;
+    expect(upgradeGame(game)!.guesses[0].size).toEqual({ value: null, match: "unknown", hint: null });
+  });
+  it("leaves current games and missing games alone", () => {
+    const g = { mode: "daily", puzzle: 1, maxGuesses: 7, hintAfter: 5, guesses: [fb({})], status: "playing" } as GameState;
+    expect(upgradeGame(g)!.guesses[0]).toEqual(g.guesses[0]);
+    expect(upgradeGame(undefined)).toBeUndefined();
+  });
 });

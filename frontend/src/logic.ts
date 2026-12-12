@@ -1,4 +1,4 @@
-import type { BuildingName, DailyMode, Feedback, Match, StreakRun } from "./types";
+import type { BuildingName, DailyMode, Feedback, GameState, Match, StreakRun } from "./types";
 
 const EMOJI: Record<Match, string> = { correct: "🟪", close: "🟨", wrong: "⬜", unknown: "⬛" };
 
@@ -28,6 +28,15 @@ export function shareText(opts: {
     return `${tiles} ${where}`;
   });
   return [`${title} ${score}`, ...rows, url].join("\n");
+}
+
+/**
+ * Games saved before the Floors tile became Size have no `size` on their guesses. Treat that
+ * tile as unknown rather than crashing; everything else about the saved game stays as it was.
+ */
+export function upgradeGame<T extends GameState | undefined>(game: T): T {
+  if (!game) return game;
+  return { ...game, guesses: game.guesses.map((g) => (g.size ? g : { ...g, size: { value: null, match: "unknown" as const, hint: null } })) };
 }
 
 /** A friend's result on a daily puzzle, carried in a link. score is null if they missed it. */
