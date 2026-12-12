@@ -7,7 +7,7 @@ import os
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, String, UniqueConstraint, create_engine, func, inspect, select, text
+from sqlalchemy import JSON, Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, String, UniqueConstraint, create_engine, func, inspect, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "buildings.json"
@@ -105,19 +105,25 @@ class SessionRow(Base):
 
 
 class GameRow(Base):
-    """A signed-in player's game on one day. The server holds the guesses and counts them itself."""
+    """One player's game on one day. The server holds the guesses and counts them itself, for guests too."""
 
     __tablename__ = "games"
-    __table_args__ = (UniqueConstraint("user_id", "game_key", "puzzle_date", name="uq_one_game_per_user_key_day"),)
+    __table_args__ = (
+        UniqueConstraint("user_id", "game_key", "puzzle_date", name="uq_one_game_per_user_key_day"),
+        UniqueConstraint("guest_id", "game_key", "puzzle_date", name="uq_one_game_per_guest_key_day"),
+        CheckConstraint("(user_id IS NULL) <> (guest_id IS NULL)", name="ck_game_has_one_owner"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    # A game belongs to a signed-in user, or to a guest (a random id in a cookie) until they sign in.
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), index=True, nullable=True)
+    guest_id: Mapped[str | None] = mapped_column(String(32), index=True, nullable=True)
     game_key: Mapped[str] = mapped_column(String(64))
     puzzle_date: Mapped[date] = mapped_column(Date)
     puzzle: Mapped[int] = mapped_column(Integer)
     answer_id: Mapped[str] = mapped_column(String(32))
     status: Mapped[str] = mapped_column(String(16), default="playing")  # playing | won | lost
-    # False for a game that began as a guest and was carried into the account: it never scores.
+    # False for guest games, and for a guest game claimed by an account at sign-in: they never score.
     scored: Mapped[bool] = mapped_column(Boolean, default=True)
     hint_used: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

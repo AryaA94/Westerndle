@@ -89,12 +89,6 @@ class RevealIn(BaseModel):
     puzzle: int | None = None
     token: str | None = None
 
-class ResultIn(BaseModel):
-    mode: Literal["daily", "photo"] = "daily"
-    puzzle: int
-    won: bool
-    guesses: int = Field(ge=1, le=MAX_GUESSES)
-
 
 def _secret() -> str:
     return os.environ.get("WESTERNDLE_SECRET", "dev-secret-change-me")
@@ -237,6 +231,12 @@ def create_app(
             for after, key, label in (STREAK_CLUES if mode == "streak" else CLUES)
         ]
 
+    def refuse_scored_modes(mode: str) -> None:
+        """Daily and photo games are held and counted by the server (/api/games), so these older
+        endpoints, which trust a count sent by the client, only serve endless rounds."""
+        if mode in ("daily", "photo"):
+            raise HTTPException(403, "daily and photo games are played through /api/games")
+
     # --- routes ---------------------------------------------------------------
 
     @app.get("/api/health")
@@ -287,8 +287,7 @@ def create_app(
 
     @app.post("/api/guess")
     def guess(body: GuessIn, request: Request):
-        if acc.locked_game(request, Session, body.mode, body.puzzle) is not None:
-            raise HTTPException(403, "signed-in players guess through their account")
+        refuse_scored_modes(body.mode)
         g = building_or_404(request, body.buildingId)
         answer = answer_for(request, body.mode, body.puzzle, body.token)
         return feedback(request, g, answer)
@@ -296,24 +295,21 @@ def create_app(
     @app.post("/api/reveal")
     def reveal(body: RevealIn, request: Request):
         """The answer, once a player has used all their guesses."""
-        locked = acc.locked_game(request, Session, body.mode, body.puzzle)
-        # For a signed-in player's game the server's own record decides, not the client's count.
-        if (locked is not None and not locked[1]) or (locked is None and body.guesses < max_guesses(body.mode)):
+        refuse_scored_modes(body.mode)
+        if body.guesses < max_guesses(body.mode):
             raise HTTPException(403, "keep guessing")
         return reveal_payload(request, answer_for(request, body.mode, body.puzzle, body.token))
 
     @app.post("/api/clues")
     def clues(body: RevealIn, request: Request):
         """The free clues unlocked so far, plus the ones still locked (without their values)."""
-        locked = acc.locked_game(request, Session, body.mode, body.puzzle)
-        count = locked[0] if locked is not None else body.guesses
-        return clue_list(answer_for(request, body.mode, body.puzzle, body.token), count, body.mode)
+        refuse_scored_modes(body.mode)
+        return clue_list(answer_for(request, body.mode, body.puzzle, body.token), body.guesses, body.mode)
 
     @app.post("/api/hint")
     def hint(body: RevealIn, request: Request):
         """First letter of the answer, once the mode's hint has unlocked."""
-        if acc.locked_game(request, Session, body.mode, body.puzzle) is not None:
-            raise HTTPException(403, "signed-in players get hints through their account")
+        refuse_scored_modes(body.mode)
         after = hint_after(body.mode)
         if after is None:
             raise HTTPException(403, "endless mode has no first-letter hint")
@@ -349,13 +345,6 @@ def create_app(
             raise HTTPException(404, "no photo for that building")
         return FileResponse(photo_dir / b.photo, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
 
-    @app.post("/api/results", status_code=201)
-    def record_result(body: ResultIn):
-        check_active(body.puzzle)
-        with Session() as s, s.begin():
-            s.add(PlayRow(puzzle=body.puzzle, mode=body.mode, won=body.won, guesses=body.guesses))
-        return {"ok": True}
-
     @app.get("/api/stats/{puzzle}")
     def stats(puzzle: int, mode: Literal["daily", "photo"] = "daily"):
         with Session() as s:
@@ -380,6 +369,8 @@ def create_app(
         ),
     )
     app.state.Session = Session
+    # For tests and scripts: today's answer for a mode, without a request.
+    app.state.answer_id = lambda mode, puzzle: answer_for(SimpleNamespace(app=app), mode, puzzle, None).id
 
     # --- built frontend (production) -------------------------------------------
     static_dir = static_dir or Path(os.environ.get("WESTERNDLE_STATIC", Path(__file__).resolve().parents[2] / "frontend" / "dist"))

@@ -45,7 +45,6 @@ export default function App() {
   const [importNote, setImportNote] = useState<string>();
   const [serverStats, setServerStats] = useState<Awaited<ReturnType<typeof api.myStats>>>();
   const [syncTick, setSyncTick] = useState(0);
-  const adoptTried = useRef(new Set<string>());
   // A friend's result from a shared link (?c=d102.4). Read once, then tidy the address bar.
   const [challenge, setChallenge] = useState<Challenge | null>(() => parseChallenge(window.location.search));
   useEffect(() => {
@@ -81,15 +80,15 @@ export default function App() {
     };
   }, []);
 
-  // Keep the server's copy of today's games fresh: on sign-in, on focus, every minute, and at midnight.
+  // The server holds everyone's daily and photo games. Re-read them on load, on sign-in or out, on focus,
+  // every minute and at midnight, so a game follows you between devices and tabs.
   useEffect(() => {
-    if (!user) {
-      setServerGames({});
-      setGamesLoaded(false);
-      return;
-    }
+    setGamesLoaded(false);
+    setServerGames({});
+  }, [user]);
+  useEffect(() => {
     api
-      .myGames()
+      .games()
       .then((r) => setServerGames(r.games))
       .catch(() => {})
       .finally(() => setGamesLoaded(true));
@@ -154,28 +153,9 @@ export default function App() {
         guesses: [],
         status: "playing",
       };
-      if (!user) {
-        setGame(storage.dailyGame(mode, daily.puzzle) ?? fresh);
-        return;
-      }
       if (!gamesLoaded) return;
       const sg = serverGames[mode];
-      if (sg) {
-        setGame(toGameState(sg));
-        return;
-      }
-      // A game begun as a guest earlier today comes along, but as an unscored game: they'd already seen the puzzle.
-      const local = storage.dailyGame(mode, daily.puzzle);
-      const key = `${mode}:${daily.puzzle}`;
-      if (local && local.guesses.length > 0 && !adoptTried.current.has(key)) {
-        adoptTried.current.add(key);
-        api
-          .adopt(mode, daily.puzzle, local.guesses.map((g) => g.buildingId))
-          .then((adopted) => setServerGames((p) => ({ ...p, [mode]: adopted })))
-          .catch(() => setSyncTick((t) => t + 1));
-        return;
-      }
-      setGame({ ...fresh, server: true, scored: true });
+      setGame(sg ? toGameState(sg) : { ...fresh, server: true, scored: !!user });
     } else {
       // Pick up where the run left off, including a finished round's result screen.
       const saved = storage.streak().game;
@@ -201,62 +181,46 @@ export default function App() {
 
   const guessed = useMemo(() => new Set(game?.guesses.map((g) => g.buildingId)), [game]);
 
-  const applyServer = (sg: ServerGame) => {
+  /** Show the server's copy of a game. A guest's finished game also updates the streak kept in this browser. */
+  const applyServer = (sg: ServerGame, before?: GameState) => {
     setServerGames((p) => ({ ...p, [sg.mode]: sg }));
     setGame(toGameState(sg));
+    if (before?.status === "playing" && sg.status !== "playing") {
+      if (sg.status === "won") celebrate();
+      if (!user) storage.saveStats(sg.mode, applyResult(storage.stats(sg.mode, sg.maxGuesses), sg.puzzle, sg.status === "won", sg.guesses.length));
+    }
   };
 
   const save = (g: GameState) => {
     setGame(g);
-    if (g.server) return; // the server holds it
-    if (g.mode !== "streak") storage.saveDailyGame(g);
-    else storage.saveStreak({ ...storage.streak(), game: g });
+    if (!g.server) storage.saveStreak({ ...storage.streak(), game: g });
   };
 
   const onGuess = async (buildingId: string) => {
     if (!game || game.status !== "playing" || busy) return;
     setBusy(true);
     setError(undefined);
-    if (game.server && game.mode !== "streak") {
-      try {
-        const sg = await api.myGuess(game.mode, game.puzzle!, buildingId);
-        applyServer(sg);
-        if (sg.status === "won") celebrate();
-      } catch (e) {
-        if (e instanceof ApiError && e.body.game) applyServer(e.body.game); // another device got there first
-        setError(e instanceof Error ? e.message : "Something went wrong.");
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
-    const ref = { mode: game.mode, puzzle: game.puzzle, token: game.token };
     try {
+      if (game.server && game.mode !== "streak") {
+        applyServer(await api.playGuess(game.mode, game.puzzle!, buildingId), game);
+        return;
+      }
+      // Endless rounds: the answer is hidden in a signed token, and nothing is scored.
+      const ref = { mode: game.mode, puzzle: game.puzzle, token: game.token };
       const fb = await api.guess(ref, buildingId);
       const guesses = [...game.guesses, fb];
       let next: GameState = { ...game, guesses };
-      if (fb.correct) {
-        next.status = "won";
-      } else if (guesses.length >= game.maxGuesses) {
-        next = { ...next, status: "lost", answer: await api.reveal(ref, guesses.length) };
-      }
-      // A win needs the answer's coordinates for the map link too.
+      if (fb.correct) next.status = "won";
+      else if (guesses.length >= game.maxGuesses) next = { ...next, status: "lost", answer: await api.reveal(ref, guesses.length) };
       if (next.status === "won") next.answer = await api.reveal(ref, game.maxGuesses).catch(() => undefined);
-      // Record the result before showing the end screen, so its "how everyone did" stats include this game.
-      if (next.status !== "playing" && next.mode !== "streak" && next.puzzle) {
-        await api.recordResult(next.mode, next.puzzle, next.status === "won", guesses.length).catch(() => {});
-      }
       save(next);
       if (next.status === "won") celebrate();
-      if (next.status !== "playing" && next.mode === "streak") {
+      if (next.status !== "playing") {
         const answerId = next.status === "won" ? fb.buildingId : next.answer?.id;
         if (answerId) updateRun({ ...finishStreakRound(storage.streak(), answerId, next.status === "won"), game: next });
       }
-      if (next.status !== "playing" && next.mode !== "streak" && next.puzzle) {
-        const won = next.status === "won";
-        storage.saveStats(next.mode, applyResult(storage.stats(next.mode, game.maxGuesses), next.puzzle, won, guesses.length));
-      }
     } catch (e) {
+      if (e instanceof ApiError && e.body.game) applyServer(e.body.game); // e.g. another device got there first
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
       setBusy(false);
@@ -264,15 +228,10 @@ export default function App() {
   };
 
   const onHint = async () => {
-    if (!game || busy) return;
+    if (!game || busy || !game.server || game.mode === "streak") return;
     setBusy(true);
     try {
-      if (game.server && game.mode !== "streak") {
-        applyServer(await api.myHint(game.mode, game.puzzle!));
-        return;
-      }
-      const { firstLetter } = await api.hint({ mode: game.mode, puzzle: game.puzzle, token: game.token }, game.guesses.length);
-      save({ ...game, hint: firstLetter });
+      applyServer(await api.playHint(game.mode, game.puzzle!));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't get a hint.");
     } finally {
@@ -290,8 +249,7 @@ export default function App() {
   const statsMode: DailyMode = mode === "photo" ? "photo" : "daily";
   const statsGuesses = (statsMode === "photo" ? daily?.photoMaxGuesses : daily?.maxGuesses) ?? 7;
 
-  const statusGame = (m: DailyMode) =>
-    !daily ? undefined : user && serverGames[m] ? toGameState(serverGames[m]!) : storage.dailyGame(m, daily.puzzle);
+  const statusGame = (m: DailyMode) => (serverGames[m] ? toGameState(serverGames[m]!) : undefined);
   const accountButton = (cls: string) => (account.clientId ? <AccountButton user={user} onClick={() => setAccountOpen(true)} className={cls} /> : undefined);
   const headerBtn = "grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 ring-1 ring-white/30 transition hover:bg-white/20";
   const menuBtn = "grid h-10 w-10 place-items-center rounded-full bg-white text-purple-western shadow-sm ring-1 ring-purple-western/10 transition hover:bg-purple-mist dark:bg-white/10 dark:text-purple-100 dark:ring-white/10";
@@ -369,9 +327,15 @@ export default function App() {
           ))}
         </div>
 
-        {game?.server && game.scored === false && (
+        {user && game?.server && game.scored === false && (
           <p className="rounded-xl bg-purple-mist px-4 py-2 text-center text-xs font-semibold text-purple-western dark:bg-white/10 dark:text-purple-200">
             This game started before you signed in, so it won't count for a score.
+          </p>
+        )}
+
+        {game?.server && daily && game.puzzle !== daily.puzzle && (
+          <p className="rounded-xl bg-purple-mist px-4 py-2 text-center text-xs font-semibold text-purple-western dark:bg-white/10 dark:text-purple-200">
+            Finishing yesterday's puzzle (#{game.puzzle}). It still counts for that day.
           </p>
         )}
 

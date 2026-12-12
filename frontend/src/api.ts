@@ -38,8 +38,6 @@ export const api = {
   clues: (ref: GameRef, guesses: number) => post<Clue[]>("/clues", { ...ref, guesses }),
   hint: (ref: GameRef, guesses: number) => post<{ firstLetter: string }>("/hint", { ...ref, guesses }),
   reveal: (ref: GameRef, guesses: number) => post<Answer>("/reveal", { ...ref, guesses }),
-  recordResult: (mode: DailyMode, puzzle: number, won: boolean, guesses: number) =>
-    post<{ ok: boolean }>("/results", { mode, puzzle, won, guesses }),
   stats: (puzzle: number, mode: DailyMode = "daily") => call<GlobalStats>(`/stats/${puzzle}?mode=${mode}`),
   /** Photo-mode picture for a zoom level (0 = tightest). Plain URL so the browser can cache it. */
   // ?of= changes when the number of zoom levels does, so browsers don't reuse an old cached crop.
@@ -49,10 +47,10 @@ export const api = {
   me: () => call<{ user: User | null; imported: boolean }>("/me"),
   signIn: (credential: string) => post<{ user: User; imported: boolean }>("/auth/google", { credential }),
   signOut: () => post<{ ok: boolean }>("/auth/logout"),
-  myGames: () => call<{ puzzle: number; games: Partial<Record<DailyMode, ServerGame>> }>("/me/games"),
-  myGuess: (mode: DailyMode, puzzle: number, buildingId: string) => post<ServerGame>(`/me/games/${mode}/guess`, { puzzle, buildingId }),
-  myHint: (mode: DailyMode, puzzle: number) => post<ServerGame>(`/me/games/${mode}/hint`, { puzzle }),
-  adopt: (mode: DailyMode, puzzle: number, buildingIds: string[]) => post<ServerGame>(`/me/games/${mode}/adopt`, { puzzle, buildingIds }),
+  // Daily and photo games are held by the server for everyone (a guest cookie identifies guests).
+  games: () => call<{ puzzle: number; games: Partial<Record<DailyMode, ServerGame>> }>("/games"),
+  playGuess: (mode: DailyMode, puzzle: number, buildingId: string) => post<ServerGame>(`/games/${mode}/guess`, { puzzle, buildingId }),
+  playHint: (mode: DailyMode, puzzle: number) => post<ServerGame>(`/games/${mode}/hint`, { puzzle }),
   myStats: () => call<{ daily: ServerStats; photo: ServerStats; endlessBest: number; imported: boolean }>("/me/stats"),
   importStats: (payload: unknown) => post<{ ok: boolean }>("/me/import", payload),
 };

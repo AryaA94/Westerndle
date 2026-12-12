@@ -24,6 +24,7 @@ from . import puzzle as pz
 from .db import GameRow, GuessRow, ImportedStatsRow, PlayRow, ScoreRow, SessionRow, UserRow
 
 COOKIE = "westerndle_session"
+GUEST_COOKIE = "westerndle_guest"
 SESSION_DAYS = 30
 # Namespaced so the scores table can hold results for other games too.
 GAME_KEYS = {"daily": "westerndle:daily", "photo": "westerndle:photo"}
@@ -58,11 +59,6 @@ class GuessIn(BaseModel):
 
 class PuzzleIn(BaseModel):
     puzzle: int
-
-
-class AdoptIn(BaseModel):
-    puzzle: int
-    buildingIds: list[str] = Field(max_length=8)
 
 
 class StatsIn(BaseModel):
@@ -100,30 +96,49 @@ def session_user(request: Request, Session) -> UserRow | None:
         )
 
 
-def locked_game(request: Request, Session, mode: str, puzzle: int | None) -> tuple[int, bool] | None:
-    """For a signed-in player's game on today's puzzle: (guesses the server has counted, game over).
+def owner_of(request: Request, Session, response: Response | None = None, create: bool = False) -> tuple[int | None, str | None]:
+    """Who is playing: (user id, None) when signed in, otherwise (None, guest id) from the guest cookie.
 
-    None means the request isn't about a signed-in player's scored game, so the older
-    client-trusting endpoints may answer it. When this returns a value, those endpoints use it
-    instead of whatever count the client claims.
+    With create=True a guest with no cookie yet is given one. (None, None) means nobody has played yet.
     """
-    if mode not in GAME_KEYS or puzzle != pz.puzzle_number(pz.today_on_campus()):
-        return None
     user = session_user(request, Session)
-    if user is None:
+    if user is not None:
+        return user.id, None
+    gid = request.cookies.get(GUEST_COOKIE)
+    if gid and 16 <= len(gid) <= 32:
+        return None, gid
+    if not create:
+        return None, None
+    gid = secrets.token_urlsafe(16)
+    if response is not None:
+        response.set_cookie(GUEST_COOKIE, gid, max_age=400 * 86400, httponly=True, secure=_cookie_secure(request), samesite="lax", path="/")
+    return None, gid
+
+
+def _game_query(owner: tuple[int | None, str | None], mode: str, puzzle: int):
+    uid, gid = owner
+    who = GameRow.user_id == uid if uid is not None else GameRow.guest_id == gid
+    return select(GameRow).where(who, GameRow.game_key == GAME_KEYS[mode], GameRow.puzzle_date == pz.date_for_puzzle(puzzle))
+
+
+def locked_game(request: Request, Session, mode: str, puzzle: int | None) -> tuple[int, bool] | None:
+    """The server's own record of this player's game: (guesses counted, game over).
+
+    None means the request isn't about a daily or photo game that's currently playable. Callers
+    use this instead of any count the client claims.
+    """
+    today = pz.puzzle_number(pz.today_on_campus())
+    if mode not in GAME_KEYS or puzzle not in (today, today - 1):
         return None
+    owner = owner_of(request, Session)
+    if owner == (None, None):
+        return 0, False
     with Session() as s:
-        game = s.scalar(_game_query(user.id, mode, puzzle))
+        game = s.scalar(_game_query(owner, mode, puzzle))
         if game is None:
             return 0, False
         n = len(s.scalars(select(GuessRow.id).where(GuessRow.game_id == game.id)).all())
         return n, game.status != "playing"
-
-
-def _game_query(user_id: int, mode: str, puzzle: int):
-    return select(GameRow).where(
-        GameRow.user_id == user_id, GameRow.game_key == GAME_KEYS[mode], GameRow.puzzle_date == pz.date_for_puzzle(puzzle)
-    )
 
 
 def check_origin(request: Request) -> None:
@@ -162,9 +177,12 @@ def register_accounts(app, *, Session, client_id: str | None, verify, h) -> None
             raise HTTPException(401, "sign in first")
         return user
 
-    def check_today(puzzle: int) -> None:
-        if puzzle != pz.puzzle_number(pz.today_on_campus()):
-            raise HTTPException(409, "scored games are for today's puzzle only")
+    def check_playable(puzzle: int, existing: GameRow | None) -> None:
+        """Today's puzzle is open. Yesterday's is too, but only to finish a game begun before midnight."""
+        today = pz.puzzle_number(pz.today_on_campus())
+        if puzzle == today or (puzzle == today - 1 and existing is not None and existing.status == "playing"):
+            return
+        raise HTTPException(409, "that puzzle is over")
 
     def state(request: Request, s, game: GameRow) -> dict:
         mode = MODE_OF[game.game_key]
@@ -188,22 +206,22 @@ def register_accounts(app, *, Session, client_id: str | None, verify, h) -> None
             out["answer"] = h.reveal(request, answer)
         return out
 
-    def conflict(request: Request, user_id: int, mode: str, puzzle: int, message: str) -> JSONResponse:
+    def conflict(request: Request, owner, mode: str, puzzle: int, message: str) -> JSONResponse:
         with Session() as s:
-            game = s.scalar(_game_query(user_id, mode, puzzle))
+            game = s.scalar(_game_query(owner, mode, puzzle))
             body = {"detail": message, "game": state(request, s, game) if game else None}
         return JSONResponse(body, status_code=409)
 
     def finish(s, game: GameRow, won: bool, used: int, mode: str) -> None:
         game.status = "won" if won else "lost"
         game.finished_at = datetime.now(timezone.utc)
-        if game.scored:  # one score and one play per game; adopted guest games add neither
-            mx = h.max_guesses(mode)
+        mx = h.max_guesses(mode)
+        s.add(PlayRow(puzzle=game.puzzle, mode=mode, won=won, guesses=used))  # the shared "how everyone did" stats
+        if game.scored and game.user_id is not None:  # only a signed-in player's own first game scores
             s.add(ScoreRow(
                 user_id=game.user_id, game_key=game.game_key, puzzle_date=game.puzzle_date,
                 points=points_for(won, used, mx), details={"puzzle": game.puzzle, "guesses": used, "max": mx, "won": won},
             ))
-            s.add(PlayRow(puzzle=game.puzzle, mode=mode, won=won, guesses=used))
 
     # -- auth
 
@@ -236,6 +254,13 @@ def register_accounts(app, *, Session, client_id: str | None, verify, h) -> None
                     else:
                         user.email, user.name, user.picture, user.last_login_at = email, claims.get("name"), claims.get("picture"), now
                     s.add(SessionRow(token_hash=_hash(raw), user_id=user.id, expires_at=now + timedelta(days=SESSION_DAYS)))
+                    # Games this browser played as a guest become the account's, but unscored: the puzzle was already seen.
+                    gid = request.cookies.get(GUEST_COOKIE)
+                    if gid:
+                        have = {(g.game_key, g.puzzle_date) for g in s.scalars(select(GameRow).where(GameRow.user_id == user.id))}
+                        for g in s.scalars(select(GameRow).where(GameRow.guest_id == gid)):
+                            if (g.game_key, g.puzzle_date) not in have:
+                                g.user_id, g.guest_id, g.scored = user.id, None, False
                     for old in s.scalars(select(SessionRow).where(SessionRow.expires_at < now)):
                         s.delete(old)
                     out = {"user": _user_json(user), "imported": s.scalar(select(ImportedStatsRow.id).where(ImportedStatsRow.user_id == user.id)) is not None}
@@ -266,41 +291,50 @@ def register_accounts(app, *, Session, client_id: str | None, verify, h) -> None
             imported = s.scalar(select(ImportedStatsRow.id).where(ImportedStatsRow.user_id == user.id)) is not None
         return {"user": _user_json(user), "imported": imported}
 
-    # -- games
+    # -- games (guests and signed-in players alike)
 
-    @app.get("/api/me/games")
+    @app.get("/api/games")
     def my_games(request: Request):
-        user = require_user(request)
-        puzzle = pz.puzzle_number(pz.today_on_campus())
+        owner = owner_of(request, Session)
+        today = pz.puzzle_number(pz.today_on_campus())
         games = {}
-        with Session() as s:
-            for mode in GAME_KEYS:
-                game = s.scalar(_game_query(user.id, mode, puzzle))
-                if game is not None:
-                    games[mode] = state(request, s, game)
-        return {"puzzle": puzzle, "games": games}
+        if owner != (None, None):
+            with Session() as s:
+                for mode in GAME_KEYS:
+                    # A game begun yesterday and not finished stays open until it is; otherwise today's.
+                    game = s.scalar(_game_query(owner, mode, today - 1))
+                    if game is None or game.status != "playing":
+                        game = s.scalar(_game_query(owner, mode, today))
+                    if game is not None:
+                        games[mode] = state(request, s, game)
+        return {"puzzle": today, "games": games}
 
-    @app.post("/api/me/games/{mode}/guess")
-    def my_guess(mode: Mode, body: GuessIn, request: Request):
-        user = require_user(request)
-        check_today(body.puzzle)
+    @app.post("/api/games/{mode}/guess")
+    def play_guess(mode: Mode, body: GuessIn, request: Request, response: Response):
+        check_origin(request)
         guess = h.building_or_404(request, body.buildingId)
+        owner = owner_of(request, Session, response, create=True)
         with Session() as s:
-            game = s.scalar(_game_query(user.id, mode, body.puzzle))
+            game = s.scalar(_game_query(owner, mode, body.puzzle))
+            check_playable(body.puzzle, game)
             if game is None:
                 answer = h.resolve_answer(request, mode, body.puzzle)
-                game = GameRow(user_id=user.id, game_key=GAME_KEYS[mode], puzzle_date=pz.date_for_puzzle(body.puzzle), puzzle=body.puzzle, answer_id=answer.id)
+                uid, gid = owner
+                game = GameRow(
+                    user_id=uid, guest_id=gid, game_key=GAME_KEYS[mode], puzzle_date=pz.date_for_puzzle(body.puzzle),
+                    puzzle=body.puzzle, answer_id=answer.id, scored=uid is not None,
+                )
                 s.add(game)
                 try:
                     s.flush()
                 except IntegrityError:  # another request made it first
                     s.rollback()
-                    game = s.scalar(_game_query(user.id, mode, body.puzzle))
+                    game = s.scalar(_game_query(owner, mode, body.puzzle))
             if game.status != "playing":
-                return conflict(request, user.id, mode, body.puzzle, "that game is already over")
+                return conflict(request, owner, mode, body.puzzle, "that game is already over")
             ids = list(s.scalars(select(GuessRow.building_id).where(GuessRow.game_id == game.id)))
             if guess.id in ids:
-                return conflict(request, user.id, mode, body.puzzle, "you already guessed that building")
+                return conflict(request, owner, mode, body.puzzle, "you already guessed that building")
             used = len(ids) + 1
             s.add(GuessRow(game_id=game.id, seq=used, building_id=guess.id))
             if guess.id == game.answer_id:
@@ -311,55 +345,22 @@ def register_accounts(app, *, Session, client_id: str | None, verify, h) -> None
                 s.commit()
             except IntegrityError:  # a second device guessed at the same moment
                 s.rollback()
-                return conflict(request, user.id, mode, body.puzzle, "your game changed on another device")
+                return conflict(request, owner, mode, body.puzzle, "your game changed on another device")
             s.refresh(game)
             return state(request, s, game)
 
-    @app.post("/api/me/games/{mode}/hint")
-    def my_hint(mode: Mode, body: PuzzleIn, request: Request):
-        user = require_user(request)
-        check_today(body.puzzle)
+    @app.post("/api/games/{mode}/hint")
+    def play_hint(mode: Mode, body: PuzzleIn, request: Request):
+        check_origin(request)
+        owner = owner_of(request, Session)
         after = h.hint_after(mode)
         with Session() as s:
-            game = s.scalar(_game_query(user.id, mode, body.puzzle))
+            game = s.scalar(_game_query(owner, mode, body.puzzle)) if owner != (None, None) else None
             n = len(s.scalars(select(GuessRow.id).where(GuessRow.game_id == game.id)).all()) if game else 0
             if game is None or game.status != "playing" or after is None or n < after:
                 raise HTTPException(403, "the hint isn't available yet")
             game.hint_used = True
             s.commit()
-            return state(request, s, game)
-
-    @app.post("/api/me/games/{mode}/adopt")
-    def adopt_guest_game(mode: Mode, body: AdoptIn, request: Request):
-        """Carry a game begun as a guest into the account. It's replayed by the server and never scores,
-        because the player had already seen the puzzle."""
-        user = require_user(request)
-        check_today(body.puzzle)
-        if len(set(body.buildingIds)) != len(body.buildingIds):
-            raise HTTPException(422, "duplicate guesses")
-        picks = [h.building_or_404(request, i) for i in body.buildingIds]
-        if len(picks) > h.max_guesses(mode):
-            raise HTTPException(422, "too many guesses")
-        with Session() as s:
-            if s.scalar(_game_query(user.id, mode, body.puzzle)) is not None:
-                return conflict(request, user.id, mode, body.puzzle, "you already have a game for today")
-            answer = h.resolve_answer(request, mode, body.puzzle)
-            game = GameRow(user_id=user.id, game_key=GAME_KEYS[mode], puzzle_date=pz.date_for_puzzle(body.puzzle), puzzle=body.puzzle, answer_id=answer.id, scored=False)
-            s.add(game)
-            try:
-                s.flush()
-                for seq, b in enumerate(picks, start=1):
-                    s.add(GuessRow(game_id=game.id, seq=seq, building_id=b.id))
-                    if b.id == answer.id:
-                        finish(s, game, True, seq, mode)
-                        break
-                    if seq >= h.max_guesses(mode):
-                        finish(s, game, False, seq, mode)
-                s.commit()
-            except IntegrityError:
-                s.rollback()
-                return conflict(request, user.id, mode, body.puzzle, "you already have a game for today")
-            s.refresh(game)
             return state(request, s, game)
 
     # -- stats

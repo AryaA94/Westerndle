@@ -91,24 +91,32 @@ an AI coding assistant.
 
 Optional Google sign-in. Playing without an account always works.
 
-- **What an account adds:** daily and photo games are kept by the server, so a
-  game in progress follows you between devices, the server counts the guesses
-  itself, and one result per game per day is saved to a generic `scores` table
+- **How games work:** every player's daily and photo game is held by the server.
+  It stores each guess, counts them itself, and decides won or lost, so the
+  client's count is never trusted. Guests are identified by a random cookie; an
+  account adds saved scores and sync. A game begun before midnight can be
+  finished after it and counts for the day it was played.
+- **What an account adds:** a game in progress follows you between devices, and
+  one result per game per day is saved to a generic `scores` table
   (`user, game_key, puzzle_date, points, details, created_at`). Win = guesses left
-  plus one (daily 1 to 7), loss = 0. Endless stays unscored.
-- **Guest to account:** the first sign-in imports the streaks and stats saved in
-  the browser. They're clamped, stored in `imported_stats` (marked imported)
-  and never written to `scores`, so any leaderboard built on `scores` can't
-  include them. A game begun as a guest carries over but never scores.
-- **Security:** the server checks Google's ID token (signature, audience,
-  issuer, expiry, verified email) and sets a random `HttpOnly`, `SameSite=Lax`
-  session cookie (`Secure` over https). Only a hash of it is stored. Browser
-  requests from another site are refused. For a signed-in player the old
-  reveal/hint/clues/guess endpoints for daily and photo use the server's own
-  count, so they can't be used to peek at an answer.
-- **Known limit:** someone with no cookie can still call those older endpoints, so
-  today's answer isn't hidden from a determined cheater. Counting guests'
-  guesses too (and rate limits) should come before any public leaderboard.
+  plus one (daily 1 to 7), loss = 0. Only a signed-in player's own game scores;
+  guest games don't, and neither does a guest game claimed at sign-in. Endless is unscored.
+- **Guest to account:** at sign-in the games this browser played as a guest become
+  the account's (unscored), and the first sign-in imports the streaks and stats
+  saved in the browser. They're clamped, stored in `imported_stats` (marked
+  imported) and never written to `scores`, so a leaderboard built on `scores`
+  can't include them.
+- **Security:** the server checks Google's ID token (signature, audience, issuer,
+  expiry, verified email) and sets a random `HttpOnly`, `SameSite=Lax` session
+  cookie (`Secure` over https). Only a hash of it is stored. Browser requests from
+  another site are refused. The older `/api/guess`, `/api/reveal`, `/api/hint` and
+  `/api/clues` no longer serve daily or photo games (they trust a count sent by
+  the client), and the photo endpoint only gives the zoom the server's own count
+  has earned. Those endpoints still serve endless rounds.
+- **Known limit:** someone determined can still clear their cookies, play throwaway
+  guest games to learn the answer, then sign in and play it "fresh". It takes a
+  script, which is why nothing public is built on scores yet. Before a public
+  leaderboard, add rate limits and an account-age or sign-in-first rule.
 
 **Run it with sign-in locally.** In Google Cloud Console, open the OAuth client and
 add `http://localhost:8000` and `http://localhost:5173` under *Authorized
@@ -229,6 +237,6 @@ takes.
 | GET | `/api/photo/{puzzle}/{level}` | Photo-mode picture at a zoom level |
 | GET | `/api/photos/{id}` | A building's full photo (end screen) |
 | POST | `/api/auth/google`, `/api/auth/logout` · GET `/api/auth/config`, `/api/me` | Sign in and out, who am I |
-| GET/POST | `/api/me/games…`, `/api/me/stats`, `/api/me/import` | Server-held games, stats, one-time import |
-| POST | `/api/results` | Record a finished daily game |
+| GET/POST | `/api/games`, `/api/games/{mode}/guess`, `/api/games/{mode}/hint` | Server-held daily and photo games (guests too) |
+| GET/POST | `/api/me/stats`, `/api/me/import` | Account stats, one-time import |
 | GET | `/api/stats/{puzzle}` | Global results for one puzzle |

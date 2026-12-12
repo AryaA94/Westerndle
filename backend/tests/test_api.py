@@ -1,4 +1,5 @@
 from app import puzzle as pz
+from tests.helpers import answer_id, play, win, wrong_ids
 from app.main import DAILY_GUESSES, MAX_GUESSES
 
 
@@ -19,47 +20,16 @@ def test_daily_meta(client):
     assert r["puzzle"] == today() and r["maxGuesses"] == DAILY_GUESSES
 
 
-def find_daily_answer(client):
-    for b in client.get("/api/buildings").json():
-        r = client.post("/api/guess", json={"mode": "daily", "puzzle": today(), "buildingId": b["id"]}).json()
-        if r["correct"]:
-            return b["id"]
-    raise AssertionError("no building was correct")
 
 
-def test_exactly_one_daily_answer(client):
-    hits = [
-        b["id"]
-        for b in client.get("/api/buildings").json()
-        if client.post("/api/guess", json={"mode": "daily", "puzzle": today(), "buildingId": b["id"]}).json()["correct"]
-    ]
-    assert len(hits) == 1
 
 
-def test_guess_feedback_shape(client):
-    r = client.post("/api/guess", json={"mode": "daily", "puzzle": today(), "buildingId": "uc"})
-    assert r.status_code == 200
-    body = r.json()
-    for key in ("zone", "category", "yearBuilt", "size", "distanceM", "direction", "proximity"):
-        assert key in body
 
 
-def test_unknown_building_404(client):
-    r = client.post("/api/guess", json={"mode": "daily", "puzzle": today(), "buildingId": "nope"})
-    assert r.status_code == 404
 
 
-def test_inactive_puzzle_rejected(client):
-    r = client.post("/api/guess", json={"mode": "daily", "puzzle": today() - 5, "buildingId": "uc"})
-    assert r.status_code == 409
 
 
-def test_reveal_requires_all_guesses(client):
-    body = {"mode": "daily", "puzzle": today(), "guesses": DAILY_GUESSES - 1}
-    assert client.post("/api/reveal", json=body).status_code == 403
-    body["guesses"] = DAILY_GUESSES
-    r = client.post("/api/reveal", json=body)
-    assert r.status_code == 200 and r.json()["id"] == find_daily_answer(client)
 
 
 def test_practice_flow(client):
@@ -74,51 +44,14 @@ def test_practice_bad_token(client):
     assert r.status_code == 400
 
 
-def test_results_and_stats(client):
-    p = today()
-    for won, guesses in [(True, 3), (True, 3), (True, 5), (False, MAX_GUESSES)]:
-        assert client.post("/api/results", json={"puzzle": p, "won": won, "guesses": guesses}).status_code == 201
-    s = client.get(f"/api/stats/{p}").json()
-    assert s["plays"] == 4 and s["wins"] == 3
-    assert s["distribution"][2] == 2 and s["distribution"][4] == 1
 
 
-def test_results_validation(client):
-    assert client.post("/api/results", json={"puzzle": today(), "won": True, "guesses": 0}).status_code == 422
-    assert client.post("/api/results", json={"puzzle": today(), "won": True, "guesses": MAX_GUESSES + 1}).status_code == 422
 
 
-def test_hint_unlocks_after_enough_guesses(client):
-    from app.main import HINT_AFTER
-
-    body = {"mode": "daily", "puzzle": today(), "guesses": HINT_AFTER - 1}
-    assert client.post("/api/hint", json=body).status_code == 403
-    body["guesses"] = HINT_AFTER
-    letter = client.post("/api/hint", json=body).json()["firstLetter"]
-    names = {b["id"]: b["name"] for b in client.get("/api/buildings").json()}
-    assert names[find_daily_answer(client)][0].upper() == letter
 
 
-def test_guess_includes_guess_position(client):
-    r = client.post("/api/guess", json={"mode": "daily", "puzzle": today(), "buildingId": "uc"}).json()
-    assert isinstance(r["lat"], float) and isinstance(r["lon"], float)
 
 
-def test_clues_unlock_with_guesses(client):
-    from app.main import CLUES
-
-    answer = find_daily_answer(client)
-    body = {"mode": "daily", "puzzle": today(), "guesses": 0}
-    first = client.post("/api/clues", json=body).json()
-    assert [c["key"] for c in first] == [k for _, k, _ in CLUES]
-    assert first[0]["value"] is not None  # the starting clue is free
-    assert all(c["value"] is None for c in first[1:])  # later ones stay hidden
-
-    body["guesses"] = 4
-    unlocked = {c["key"]: c["value"] for c in client.post("/api/clues", json=body).json()}
-    b = next(x for x in client.app.state.buildings.values() if x.id == answer)
-    assert unlocked == {"category": b.category, "zone": unlocked["zone"], "decade": f"{b.year_built // 10 * 10}s"}
-    assert unlocked["zone"]
 
 
 def test_clues_work_in_practice(client):
@@ -185,33 +118,6 @@ def _answer(c):
     return c.post("/api/reveal", json={"mode": "daily", "puzzle": today(), "guesses": 8}).json()["id"]
 
 
-def test_todays_answer_survives_a_change_to_the_building_list(tmp_path):
-    """Adding a building used to reshuffle the schedule, changing today's answer mid-game."""
-    import json
-
-    from fastapi.testclient import TestClient
-
-    from app.db import DATA_FILE
-    from app.main import create_app
-
-    db = f"sqlite:///{tmp_path}/t.db"
-    kw = dict(static_dir=tmp_path / "none", photo_dir=tmp_path / "none")
-    with TestClient(create_app(db, **kw)) as c:
-        before = _answer(c)
-
-    doc = json.loads(DATA_FILE.read_text())
-    doc["buildings"].append({**doc["buildings"][0], "id": "zzz", "name": "A New Building"})
-    bigger = tmp_path / "bigger.json"
-    bigger.write_text(json.dumps(doc))
-    with TestClient(create_app(db, data_file=bigger, **kw)) as c:
-        assert _answer(c) == before
-
-    # If today's answer is removed from the list, a new one is picked rather than crashing.
-    doc["buildings"] = [b for b in doc["buildings"] if b["id"] != before]
-    smaller = tmp_path / "smaller.json"
-    smaller.write_text(json.dumps(doc))
-    with TestClient(create_app(db, data_file=smaller, **kw)) as c:
-        assert _answer(c) != before
 
 
 def test_unknown_api_path_is_404_not_the_web_page(tmp_path):
@@ -228,14 +134,124 @@ def test_unknown_api_path_is_404_not_the_web_page(tmp_path):
         assert c.get("/some/page").text == "<html>app</html>"  # the app's own routes still load
 
 
-def test_reveal_includes_facts_with_sources_but_guess_does_not(client):
-    answer = find_daily_answer(client)
-    guess = client.post("/api/guess", json={"mode": "daily", "puzzle": today(), "buildingId": answer}).json()
-    assert "facts" not in guess and "lore" not in guess
-    r = client.post("/api/reveal", json={"mode": "daily", "puzzle": today(), "guesses": DAILY_GUESSES}).json()
-    assert isinstance(r["facts"], list) and isinstance(r["lore"], list)
-    for f in r["facts"]:
+
+
+
+# --- daily games are held and counted by the server (/api/games), for guests too ---------------
+
+
+def test_today_has_one_answer_and_it_is_an_eligible_building(client):
+    assert answer_id(client) in client.app.state.eligible_ids
+
+
+def test_guess_feedback_shape_and_position(client):
+    g = play(client, wrong_ids(client, 1)[0]).json()["guesses"][0]
+    for key in ("zone", "category", "yearBuilt", "size", "distanceM", "direction", "proximity"):
+        assert key in g
+    assert isinstance(g["lat"], float) and isinstance(g["lon"], float)
+
+
+def test_unknown_building_and_over_puzzles_are_refused(client):
+    assert play(client, "nope").status_code == 404
+    assert play(client, wrong_ids(client, 1)[0], puzzle=today() - 5).status_code == 409
+
+
+def test_the_answer_only_appears_when_the_game_ends(client):
+    ids = wrong_ids(client, DAILY_GUESSES)
+    for b in ids[: DAILY_GUESSES - 1]:
+        assert "answer" not in play(client, b).json()
+    last = play(client, ids[-1]).json()
+    assert last["status"] == "lost" and last["answer"]["id"] == answer_id(client)
+
+
+def test_the_hint_unlocks_after_enough_guesses(client):
+    from app.main import HINT_AFTER
+
+    ids = wrong_ids(client, HINT_AFTER)
+    for b in ids[: HINT_AFTER - 1]:
+        play(client, b)
+    hint = lambda: client.post("/api/games/daily/hint", json={"puzzle": today()})
+    assert hint().status_code == 403
+    play(client, ids[-1])
+    letter = hint().json()["hint"]
+    names = {b["id"]: b["name"] for b in client.get("/api/buildings").json()}
+    assert letter == names[answer_id(client)][0].upper()
+
+
+def test_clues_unlock_with_the_servers_own_count(client):
+    ids = wrong_ids(client, 5)
+    seen = []
+    for b in ids:
+        seen.append(sum(c["value"] is not None for c in play(client, b).json()["clues"]))
+    assert seen == [1, 2, 2, 3, 3]  # type at the start, zone after 2, decade after 4
+
+
+def test_guests_cannot_peek_through_the_older_endpoints(client):
+    body = {"mode": "daily", "puzzle": today()}
+    for path, extra in (("/api/reveal", {"guesses": 99}), ("/api/clues", {"guesses": 99}), ("/api/hint", {"guesses": 99}), ("/api/guess", {"buildingId": "uc"})):
+        assert client.post(path, json={**body, **extra}).status_code == 403, path
+    # And the full photo can't be had by asking for a high zoom level before playing.
+    assert client.post("/api/reveal", json={"mode": "photo", "puzzle": today(), "guesses": 99}).status_code == 403
+
+
+def test_a_guest_game_survives_reloads_and_is_unscored(client):
+    play(client, wrong_ids(client, 1)[0])
+    games = client.get("/api/games").json()["games"]
+    assert len(games["daily"]["guesses"]) == 1 and games["daily"]["scored"] is False
+    assert "westerndle_guest" in client.cookies
+
+
+def test_finished_games_feed_the_shared_stats(client):
+    from fastapi.testclient import TestClient
+
+    for misses in (0, 0, 2, DAILY_GUESSES + 1):  # three wins and a loss, each a different guest
+        c = TestClient(client.app)
+        if misses > DAILY_GUESSES:
+            for b in wrong_ids(c, DAILY_GUESSES):
+                play(c, b)
+        else:
+            win(c, misses=misses)
+    s = client.get(f"/api/stats/{today()}").json()
+    assert (s["plays"], s["wins"]) == (4, 3) and s["distribution"][0] == 2 and s["distribution"][2] == 1
+
+
+def test_the_old_results_endpoint_is_gone(client):
+    assert client.post("/api/results", json={"mode": "daily", "puzzle": today(), "won": True, "guesses": 1}).status_code in (404, 405)
+
+
+def test_todays_answer_survives_a_change_to_the_building_list(tmp_path):
+    """Adding a building used to reshuffle the schedule, changing today's answer mid-game."""
+    import json
+
+    from fastapi.testclient import TestClient
+
+    from app.db import DATA_FILE
+    from app.main import create_app
+
+    db = f"sqlite:///{tmp_path}/t.db"
+    kw = dict(static_dir=tmp_path / "none", photo_dir=tmp_path / "none")
+    with TestClient(create_app(db, **kw)) as c:
+        before = answer_id(c)
+    doc = json.loads(DATA_FILE.read_text())
+    doc["buildings"].append({**doc["buildings"][0], "id": "zzz", "name": "A New Building"})
+    bigger = tmp_path / "bigger.json"
+    bigger.write_text(json.dumps(doc))
+    with TestClient(create_app(db, data_file=bigger, **kw)) as c:
+        assert answer_id(c) == before
+    # If today's answer is removed from the list, a new one is picked rather than crashing.
+    doc["buildings"] = [b for b in doc["buildings"] if b["id"] != before]
+    smaller = tmp_path / "smaller.json"
+    smaller.write_text(json.dumps(doc))
+    with TestClient(create_app(db, data_file=smaller, **kw)) as c:
+        assert answer_id(c) != before
+
+
+def test_a_finished_game_reveals_the_answer_with_sourced_facts(client):
+    state = win(client)
+    assert state["status"] == "won" and isinstance(state["answer"]["facts"], list)
+    for f in state["answer"]["facts"]:
         assert f["text"] and f["source"]["url"].startswith("https://")
+    assert "facts" not in state["guesses"][0]  # a guess never carries them
 
 
 def test_facts_come_from_the_facts_file(tmp_path):
@@ -254,6 +270,6 @@ def test_facts_come_from_the_facts_file(tmp_path):
     app = create_app(f"sqlite:///{tmp_path}/t.db", static_dir=tmp_path / "x", photo_dir=tmp_path / "x", facts_file=facts)
     with TestClient(app) as c:
         app.state.answers[("daily", today())] = "uc"  # make University College today's answer
-        r = c.post("/api/reveal", json={"mode": "daily", "puzzle": today(), "guesses": DAILY_GUESSES}).json()
-        assert r["facts"] == [{"text": "A fact.", "source": {"title": "A source", "url": "https://example.test/s"}}]  # unsourced fact dropped
-        assert r["lore"] == [{"text": "A story.", "heard": "Heard around campus", "url": None}]
+        a = play(c, "uc").json()["answer"]
+        assert a["facts"] == [{"text": "A fact.", "source": {"title": "A source", "url": "https://example.test/s"}}]  # unsourced fact dropped
+        assert a["lore"] == [{"text": "A story.", "heard": "Heard around campus", "url": None}]

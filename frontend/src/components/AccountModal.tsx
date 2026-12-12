@@ -97,7 +97,7 @@ export function AccountModal(props: {
       ) : (
         <div className="space-y-4 text-sm">
           <p>Sign in with Google to keep your streaks and stats across devices, continue a game on another device, and have your daily scores count.</p>
-          <p className="text-xs text-silver">You can still play without an account. If you've already started today's puzzle as a guest, it stays a guest game and won't count for a score.</p>
+          <p className="text-xs text-silver">You can still play without an account. If you've already started today's puzzle as a guest, you can carry on after signing in, but that game won't count for a score.</p>
           <div ref={box} className="flex min-h-11 justify-center" />
           {error && <p role="alert" className="rounded-lg bg-red-100 px-3 py-2 text-red-800">{error}</p>}
         </div>

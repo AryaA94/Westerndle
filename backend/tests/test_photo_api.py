@@ -8,8 +8,20 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from app import puzzle as pz
+from tests.helpers import play, win, wrong_ids
 from app.db import DATA_FILE
 from app.main import PHOTO_GUESSES, create_app
+
+def make_photo(path, size=(1200, 900)):
+    """A test picture with detail in it, so different zoom levels really do look different."""
+    from PIL import ImageDraw
+
+    img = Image.new("RGB", size, "purple")
+    d = ImageDraw.Draw(img)
+    for i in range(0, size[0], 60):
+        d.rectangle([i, (i * 7) % size[1], i + 40, (i * 7) % size[1] + 90], fill=((i * 3) % 255, (i * 5) % 255, 200))
+    img.save(path)
+
 
 WITH_PHOTOS = {"uc", "mc", "wl"}
 TOO_SMALL = "ssc"  # has a photo, but too narrow for photo mode
@@ -27,10 +39,10 @@ def photo_client(tmp_path):
         b.pop("photo", None)
         if b["id"] in WITH_PHOTOS:
             b["photo"] = f"{b['id']}.jpg"
-            Image.new("RGB", (1200, 900), "purple").save(tmp_path / b["photo"])
+            make_photo(tmp_path / b["photo"])
         if b["id"] == OPTED_OUT:
             b["photo"], b["photo_mode"] = "optout.jpg", False
-            Image.new("RGB", (1200, 900), "grey").save(tmp_path / "optout.jpg")
+            make_photo(tmp_path / "optout.jpg")
         if b["id"] == TOO_SMALL:
             b["photo"] = "small.jpg"
             Image.new("RGB", (400, 300), "grey").save(tmp_path / "small.jpg")
@@ -43,11 +55,7 @@ def photo_client(tmp_path):
 
 
 def photo_answer(c):
-    for bid in WITH_PHOTOS:
-        r = c.post("/api/guess", json={"mode": "photo", "puzzle": today(), "buildingId": bid}).json()
-        if r["correct"]:
-            return bid
-    raise AssertionError("photo answer isn't one of the buildings with a photo")
+    return c.app.state.answer_id("photo", today())
 
 
 def test_daily_meta_reports_photo_mode(photo_client, client):
@@ -86,9 +94,8 @@ def test_photo_mode_unavailable_without_photos(client):
     assert client.get(f"/api/photo/{today()}/0").status_code == 404
 
 
-def test_reveal_gives_the_full_photo_url(photo_client):
-    body = {"mode": "photo", "puzzle": today(), "guesses": PHOTO_GUESSES}
-    a = photo_client.post("/api/reveal", json=body).json()
+def test_a_won_photo_game_reveals_the_full_photo_url(photo_client):
+    a = win(photo_client, "photo")["answer"]
     assert a["photo"] == f"/api/photos/{a['id']}"
     assert photo_client.get(a["photo"]).status_code == 200
 
@@ -99,19 +106,22 @@ def test_full_photo_404_for_building_without_one(photo_client):
 
 
 def test_stats_are_kept_per_mode(photo_client):
+    win(TestClient(photo_client.app), "photo", misses=1)  # a photo win in 2
+    win(TestClient(photo_client.app), "daily", misses=3)  # a daily win in 4
     p = today()
-    photo_client.post("/api/results", json={"puzzle": p, "won": True, "guesses": 2, "mode": "photo"})
-    photo_client.post("/api/results", json={"puzzle": p, "won": True, "guesses": 4})
     assert photo_client.get(f"/api/stats/{p}?mode=photo").json()["distribution"][1] == 1
     assert photo_client.get(f"/api/stats/{p}").json()["distribution"][3] == 1
     assert photo_client.get(f"/api/stats/{p}").json()["plays"] == 1
 
 
-
-def test_levels_past_the_end_show_the_whole_photo(photo_client):
-    """Games saved when photo mode had 8 guesses ask for levels 6 and 7."""
-    last = photo_client.get(f"/api/photo/{today()}/{PHOTO_GUESSES - 1}").content
-    assert photo_client.get(f"/api/photo/{today()}/7").content == last
+def test_the_zoom_is_capped_by_the_servers_count_until_the_game_ends(photo_client):
+    """Asking for a high zoom level can't skip ahead: the server only gives what your guesses have earned."""
+    level = lambda n: photo_client.get(f"/api/photo/{today()}/{n}").content
+    assert level(5) == level(0)  # no guesses yet, so only the opening view
+    play(photo_client, wrong_ids(photo_client, 1, "photo")[0], "photo")
+    assert level(5) == level(1) != level(0)
+    win(photo_client, "photo")
+    assert level(7) == level(PHOTO_GUESSES - 1)  # over: the whole photo, and later levels (older saved games) work
 
 
 def test_photo_limits(photo_client):
@@ -119,10 +129,14 @@ def test_photo_limits(photo_client):
 
     meta = photo_client.get("/api/daily").json()
     assert (meta["photoMaxGuesses"], meta["photoHintAfter"]) == (PHOTO_GUESSES, PHOTO_HINT_AFTER)
-    body = {"mode": "photo", "puzzle": today(), "guesses": PHOTO_HINT_AFTER - 1}
-    assert photo_client.post("/api/hint", json=body).status_code == 403
-    body["guesses"] = PHOTO_HINT_AFTER
-    assert photo_client.post("/api/hint", json=body).status_code == 200
-    body["guesses"] = PHOTO_GUESSES - 1
-    assert photo_client.post("/api/reveal", json=body).status_code == 403
+    ids = wrong_ids(photo_client, PHOTO_GUESSES, "photo")
+    hint = lambda: photo_client.post("/api/games/photo/hint", json={"puzzle": today()}).status_code
+    for b in ids[: PHOTO_HINT_AFTER - 1]:
+        play(photo_client, b, "photo")
+    assert hint() == 403
+    play(photo_client, ids[PHOTO_HINT_AFTER - 1], "photo")
+    assert hint() == 200
+    for b in ids[PHOTO_HINT_AFTER:-1]:
+        assert "answer" not in play(photo_client, b, "photo").json()
+    assert play(photo_client, ids[-1], "photo").json()["status"] == "lost"
     assert len(photo_client.get(f"/api/stats/{today()}?mode=photo").json()["distribution"]) == PHOTO_GUESSES
