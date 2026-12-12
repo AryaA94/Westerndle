@@ -1,4 +1,11 @@
-import type { Answer, BuildingName, Clue, DailyMeta, DailyMode, Feedback, GlobalStats, Mode, Yesterday } from "./types";
+import type { Answer, BuildingName, Clue, DailyMeta, DailyMode, Feedback, GlobalStats, Mode, ServerGame, ServerStats, User, Yesterday } from "./types";
+
+/** An error from the server that keeps its status and body (a 409 carries the game as the server has it). */
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly body: { game?: ServerGame | null }) {
+    super(message);
+  }
+}
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, {
@@ -7,7 +14,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}));
-    throw new Error(detail.detail ?? `Request failed (${res.status})`);
+    throw new ApiError(detail.detail ?? `Request failed (${res.status})`, res.status, detail);
   }
   return res.json() as Promise<T>;
 }
@@ -37,4 +44,15 @@ export const api = {
   /** Photo-mode picture for a zoom level (0 = tightest). Plain URL so the browser can cache it. */
   // ?of= changes when the number of zoom levels does, so browsers don't reuse an old cached crop.
   photoUrl: (puzzle: number, level: number, levels: number) => `/api/photo/${puzzle}/${level}?of=${levels}`,
+  // Accounts. Cookies are sent automatically: the API is on the same site as the page.
+  authConfig: () => call<{ googleClientId: string | null }>("/auth/config"),
+  me: () => call<{ user: User | null; imported: boolean }>("/me"),
+  signIn: (credential: string) => post<{ user: User; imported: boolean }>("/auth/google", { credential }),
+  signOut: () => post<{ ok: boolean }>("/auth/logout"),
+  myGames: () => call<{ puzzle: number; games: Partial<Record<DailyMode, ServerGame>> }>("/me/games"),
+  myGuess: (mode: DailyMode, puzzle: number, buildingId: string) => post<ServerGame>(`/me/games/${mode}/guess`, { puzzle, buildingId }),
+  myHint: (mode: DailyMode, puzzle: number) => post<ServerGame>(`/me/games/${mode}/hint`, { puzzle }),
+  adopt: (mode: DailyMode, puzzle: number, buildingIds: string[]) => post<ServerGame>(`/me/games/${mode}/adopt`, { puzzle, buildingIds }),
+  myStats: () => call<{ daily: ServerStats; photo: ServerStats; endlessBest: number; imported: boolean }>("/me/stats"),
+  importStats: (payload: unknown) => post<{ ok: boolean }>("/me/import", payload),
 };

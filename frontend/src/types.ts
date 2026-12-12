@@ -112,4 +112,39 @@ export interface GameState {
   guesses: Feedback[];
   answer?: Answer;
   status: "playing" | "won" | "lost";
+  /** Set for a signed-in player's game: the server keeps the guesses and counts them. */
+  server?: boolean;
+  /** False when a guest game was carried into an account, so it won't count for a score. */
+  scored?: boolean;
+  /** Free clues, computed by the server for server-held games. */
+  clues?: Clue[];
+}
+
+export interface User {
+  name: string | null;
+  email: string;
+  picture: string | null;
+}
+
+/** A signed-in player's daily or photo game, as the server holds it. */
+export interface ServerGame {
+  mode: DailyMode;
+  puzzle: number;
+  status: "playing" | "won" | "lost";
+  scored: boolean;
+  maxGuesses: number;
+  hintAfter: number | null;
+  guesses: Feedback[];
+  hint: string | null;
+  clues?: Clue[];
+  answer?: Answer;
+}
+
+export interface ServerStats {
+  played: number;
+  wins: number;
+  streak: number;
+  maxStreak: number;
+  distribution: number[];
+  importedPlayed: number;
 }

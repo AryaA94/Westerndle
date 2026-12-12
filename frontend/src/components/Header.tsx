@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
+
 const WORD = "WESTERNDLE";
 
 /** Purple hero bar with the name spelled out in game tiles: WESTERN in white, DLE in gold. */
-export function Header({ onHome, onHelp, onStats }: { onHome: () => void; onHelp: () => void; onStats: () => void }) {
+export function Header({ onHome, onHelp, onStats, account }: { onHome: () => void; onHelp: () => void; onStats: () => void; account?: ReactNode }) {
   return (
     <header className="hero-pattern relative overflow-hidden bg-gradient-to-br from-[#6a35ad] via-purple-western to-purple-deep text-white shadow-lg">
       <div className="relative mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 py-4 sm:py-5">
@@ -26,6 +28,8 @@ export function Header({ onHome, onHelp, onStats }: { onHome: () => void; onHelp
         </h1>
         </button>
 
+        <div className="flex items-center gap-2">
+        {account}
         <IconButton label="Statistics" onClick={onStats}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <rect x="3" y="12" width="4" height="9" rx="1" />
@@ -33,6 +37,7 @@ export function Header({ onHome, onHelp, onStats }: { onHome: () => void; onHelp
             <rect x="17" y="3" width="4" height="18" rx="1" />
           </svg>
         </IconButton>
+        </div>
       </div>
     </header>
   );

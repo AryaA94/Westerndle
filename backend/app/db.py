@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
-from sqlalchemy import JSON, DateTime, Float, Integer, String, Boolean, create_engine, select, func, Index, inspect, text
+from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, String, UniqueConstraint, create_engine, func, inspect, select, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "buildings.json"
@@ -69,6 +69,106 @@ class PlayRow(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+# --- accounts ----------------------------------------------------------------
+# These tables are only ever added to. They don't reference `buildings`, which is rebuilt
+# on every start, so building ids are stored as plain strings.
+
+
+class UserRow(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    google_sub: Mapped[str] = mapped_column(String(64), unique=True)  # Google's stable account id
+    email: Mapped[str] = mapped_column(String(255))
+    name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    picture: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    last_login_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class SessionRow(Base):
+    """A login. Only a hash of the cookie's random token is stored, so a database leak can't be replayed."""
+
+    __tablename__ = "sessions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class GameRow(Base):
+    """A signed-in player's game on one day. The server holds the guesses and counts them itself."""
+
+    __tablename__ = "games"
+    __table_args__ = (UniqueConstraint("user_id", "game_key", "puzzle_date", name="uq_one_game_per_user_key_day"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    game_key: Mapped[str] = mapped_column(String(64))
+    puzzle_date: Mapped[date] = mapped_column(Date)
+    puzzle: Mapped[int] = mapped_column(Integer)
+    answer_id: Mapped[str] = mapped_column(String(32))
+    status: Mapped[str] = mapped_column(String(16), default="playing")  # playing | won | lost
+    # False for a game that began as a guest and was carried into the account: it never scores.
+    scored: Mapped[bool] = mapped_column(Boolean, default=True)
+    hint_used: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class GuessRow(Base):
+    __tablename__ = "game_guesses"
+    __table_args__ = (
+        UniqueConstraint("game_id", "seq", name="uq_guess_seq"),
+        UniqueConstraint("game_id", "building_id", name="uq_guess_building"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    game_id: Mapped[int] = mapped_column(ForeignKey("games.id"), index=True)
+    seq: Mapped[int] = mapped_column(Integer)
+    building_id: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ScoreRow(Base):
+    """A result for any game, not just Westerndle: who, which game, which day, points, and free-form details.
+
+    Real scores only. Stats imported from a browser live in imported_stats, so a leaderboard
+    built on this table can never include them.
+    """
+
+    __tablename__ = "scores"
+    __table_args__ = (
+        UniqueConstraint("user_id", "game_key", "puzzle_date", name="uq_one_score_per_user_key_day"),
+        Index("ix_scores_key_date", "game_key", "puzzle_date"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    game_key: Mapped[str] = mapped_column(String(64))
+    puzzle_date: Mapped[date] = mapped_column(Date)
+    points: Mapped[int] = mapped_column(Integer)
+    details: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class ImportedStatsRow(Base):
+    """Streaks and stats a player had saved in their browser before signing in. One import per user."""
+
+    __tablename__ = "imported_stats"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)
+    payload: Mapped[dict] = mapped_column(JSON)
+    imported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
 def make_engine(url: str | None = None):

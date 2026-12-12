@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api } from "./api";
+import { ApiError, api } from "./api";
+import { AccountButton, AccountModal } from "./components/AccountModal";
 import { ClueBar } from "./components/ClueBar";
 import { EndCard } from "./components/EndCard";
 import { GuessInput } from "./components/GuessInput";
@@ -13,7 +14,15 @@ import { StatsModal } from "./components/StatsModal";
 import { applyResult, finishStreakRound, parseChallenge, streakExclude, type Challenge } from "./logic";
 import { celebrate } from "./confetti";
 import { storage } from "./storage";
-import type { BuildingName, Clue, DailyMeta, DailyMode, GameState, Mode, StreakRun } from "./types";
+import { useAccount } from "./useAccount";
+import type { BuildingName, Clue, DailyMeta, DailyMode, GameState, Mode, ServerGame, StreakRun } from "./types";
+
+function toGameState(sg: ServerGame): GameState {
+  return {
+    mode: sg.mode, puzzle: sg.puzzle, maxGuesses: sg.maxGuesses, hintAfter: sg.hintAfter, guesses: sg.guesses, status: sg.status,
+    hint: sg.hint ?? undefined, answer: sg.answer, clues: sg.clues, server: true, scored: sg.scored,
+  };
+}
 
 export default function App() {
   const [buildings, setBuildings] = useState<BuildingName[]>([]);
@@ -26,6 +35,17 @@ export default function App() {
   const [error, setError] = useState<string>();
   const [clues, setClues] = useState<Clue[]>([]);
   const [modal, setModal] = useState<"help" | "stats" | null>(null);
+
+  // Accounts. Signed-in players' daily and photo games live on the server.
+  const account = useAccount();
+  const user = account.user;
+  const [serverGames, setServerGames] = useState<Partial<Record<DailyMode, ServerGame>>>({});
+  const [gamesLoaded, setGamesLoaded] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [importNote, setImportNote] = useState<string>();
+  const [serverStats, setServerStats] = useState<Awaited<ReturnType<typeof api.myStats>>>();
+  const [syncTick, setSyncTick] = useState(0);
+  const adoptTried = useRef(new Set<string>());
   // A friend's result from a shared link (?c=d102.4). Read once, then tidy the address bar.
   const [challenge, setChallenge] = useState<Challenge | null>(() => parseChallenge(window.location.search));
   useEffect(() => {
@@ -45,6 +65,7 @@ export default function App() {
   useEffect(() => {
     const refresh = () => {
       if (document.visibilityState !== "visible") return;
+      setSyncTick((t) => t + 1); // also re-read the server's copy of any game in progress
       api
         .daily()
         .then((d) => setDaily((old) => (old && old.puzzle === d.puzzle ? old : d)))
@@ -59,6 +80,38 @@ export default function App() {
       clearInterval(timer);
     };
   }, []);
+
+  // Keep the server's copy of today's games fresh: on sign-in, on focus, every minute, and at midnight.
+  useEffect(() => {
+    if (!user) {
+      setServerGames({});
+      setGamesLoaded(false);
+      return;
+    }
+    api
+      .myGames()
+      .then((r) => setServerGames(r.games))
+      .catch(() => {})
+      .finally(() => setGamesLoaded(true));
+  }, [user, syncTick, daily?.puzzle]);
+
+  // First sign-in: bring over the stats and streaks saved in this browser (the server clamps and marks them imported).
+  useEffect(() => {
+    if (!user || account.imported || !daily) return;
+    account.setImported(true);
+    api
+      .importStats({
+        daily: storage.stats("daily", daily.maxGuesses),
+        photo: storage.stats("photo", daily.photoMaxGuesses),
+        streakBest: storage.streak().best,
+      })
+      .then(() => setImportNote("Imported the streaks and stats saved on this device. They're marked as imported and kept out of any leaderboards."))
+      .catch(() => {});
+  }, [user, account.imported, daily]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (modal === "stats" && user) api.myStats().then(setServerStats).catch(() => {});
+  }, [modal, user]);
 
   // The current mode, readable from async code that might finish after the player switches tabs.
   const modeRef = useRef(mode);
@@ -93,28 +146,49 @@ export default function App() {
   useEffect(() => {
     if (!daily || screen !== "play") return;
     if (mode !== "streak") {
-      setGame(
-        storage.dailyGame(mode, daily.puzzle) ?? {
-          mode,
-          puzzle: daily.puzzle,
-          maxGuesses: mode === "photo" ? daily.photoMaxGuesses : daily.maxGuesses,
-          hintAfter: mode === "photo" ? daily.photoHintAfter : daily.hintAfter,
-          guesses: [],
-          status: "playing",
-        },
-      );
+      const fresh: GameState = {
+        mode,
+        puzzle: daily.puzzle,
+        maxGuesses: mode === "photo" ? daily.photoMaxGuesses : daily.maxGuesses,
+        hintAfter: mode === "photo" ? daily.photoHintAfter : daily.hintAfter,
+        guesses: [],
+        status: "playing",
+      };
+      if (!user) {
+        setGame(storage.dailyGame(mode, daily.puzzle) ?? fresh);
+        return;
+      }
+      if (!gamesLoaded) return;
+      const sg = serverGames[mode];
+      if (sg) {
+        setGame(toGameState(sg));
+        return;
+      }
+      // A game begun as a guest earlier today comes along, but as an unscored game: they'd already seen the puzzle.
+      const local = storage.dailyGame(mode, daily.puzzle);
+      const key = `${mode}:${daily.puzzle}`;
+      if (local && local.guesses.length > 0 && !adoptTried.current.has(key)) {
+        adoptTried.current.add(key);
+        api
+          .adopt(mode, daily.puzzle, local.guesses.map((g) => g.buildingId))
+          .then((adopted) => setServerGames((p) => ({ ...p, [mode]: adopted })))
+          .catch(() => setSyncTick((t) => t + 1));
+        return;
+      }
+      setGame({ ...fresh, server: true, scored: true });
     } else {
       // Pick up where the run left off, including a finished round's result screen.
       const saved = storage.streak().game;
       if (saved) setGame(saved);
       else nextStreakRound().catch(() => setError("Couldn't start a round."));
     }
-  }, [mode, daily, screen, nextStreakRound]);
+  }, [mode, daily, screen, nextStreakRound, user, gamesLoaded, serverGames]);
 
   // Refresh the free clues whenever the guess count changes (classic modes only).
   const made = game?.guesses.length ?? 0;
   useEffect(() => {
     if (!game || game.mode === "photo" || game.status !== "playing") return setClues([]);
+    if (game.server) return setClues(game.clues ?? []); // the server counted the guesses and chose the clues
     let cancelled = false;
     api
       .clues({ mode: game.mode, puzzle: game.puzzle, token: game.token }, made)
@@ -123,12 +197,18 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [game?.mode, game?.puzzle, game?.token, game?.status, made]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [game?.mode, game?.puzzle, game?.token, game?.status, game?.server, game?.clues, made]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const guessed = useMemo(() => new Set(game?.guesses.map((g) => g.buildingId)), [game]);
 
+  const applyServer = (sg: ServerGame) => {
+    setServerGames((p) => ({ ...p, [sg.mode]: sg }));
+    setGame(toGameState(sg));
+  };
+
   const save = (g: GameState) => {
     setGame(g);
+    if (g.server) return; // the server holds it
     if (g.mode !== "streak") storage.saveDailyGame(g);
     else storage.saveStreak({ ...storage.streak(), game: g });
   };
@@ -137,6 +217,19 @@ export default function App() {
     if (!game || game.status !== "playing" || busy) return;
     setBusy(true);
     setError(undefined);
+    if (game.server && game.mode !== "streak") {
+      try {
+        const sg = await api.myGuess(game.mode, game.puzzle!, buildingId);
+        applyServer(sg);
+        if (sg.status === "won") celebrate();
+      } catch (e) {
+        if (e instanceof ApiError && e.body.game) applyServer(e.body.game); // another device got there first
+        setError(e instanceof Error ? e.message : "Something went wrong.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     const ref = { mode: game.mode, puzzle: game.puzzle, token: game.token };
     try {
       const fb = await api.guess(ref, buildingId);
@@ -174,6 +267,10 @@ export default function App() {
     if (!game || busy) return;
     setBusy(true);
     try {
+      if (game.server && game.mode !== "streak") {
+        applyServer(await api.myHint(game.mode, game.puzzle!));
+        return;
+      }
       const { firstLetter } = await api.hint({ mode: game.mode, puzzle: game.puzzle, token: game.token }, game.guesses.length);
       save({ ...game, hint: firstLetter });
     } catch (e) {
@@ -193,11 +290,40 @@ export default function App() {
   const statsMode: DailyMode = mode === "photo" ? "photo" : "daily";
   const statsGuesses = (statsMode === "photo" ? daily?.photoMaxGuesses : daily?.maxGuesses) ?? 7;
 
+  const statusGame = (m: DailyMode) =>
+    !daily ? undefined : user && serverGames[m] ? toGameState(serverGames[m]!) : storage.dailyGame(m, daily.puzzle);
+  const accountButton = (cls: string) => (account.clientId ? <AccountButton user={user} onClick={() => setAccountOpen(true)} className={cls} /> : undefined);
+  const headerBtn = "grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 ring-1 ring-white/30 transition hover:bg-white/20";
+  const menuBtn = "grid h-10 w-10 place-items-center rounded-full bg-white text-purple-western shadow-sm ring-1 ring-purple-western/10 transition hover:bg-purple-mist dark:bg-white/10 dark:text-purple-100 dark:ring-white/10";
+  const mine = user && serverStats ? serverStats[statsMode] : undefined;
+
   const modals = (
     <>
+      {accountOpen && account.clientId && (
+        <AccountModal
+          clientId={account.clientId}
+          user={user}
+          note={importNote}
+          onCredential={async (credential) => {
+            await account.signIn(credential);
+            setAccountOpen(false);
+          }}
+          onSignOut={async () => {
+            await account.signOut();
+            setImportNote(undefined);
+            setServerStats(undefined);
+            setAccountOpen(false);
+          }}
+          onClose={() => setAccountOpen(false)}
+        />
+      )}
       {modal === "help" && <HelpModal maxGuesses={daily?.maxGuesses ?? 7} photoGuesses={daily?.photoMaxGuesses ?? 6} onClose={closeModal} />}
       {modal === "stats" && (
-        <StatsModal title={statsMode === "photo" ? "Photo stats" : "Your stats"} stats={storage.stats(statsMode, statsGuesses)} maxGuesses={statsGuesses} onClose={closeModal} />
+        <StatsModal title={statsMode === "photo" ? "Photo stats" : "Your stats"} stats={mine ?? storage.stats(statsMode, statsGuesses)}
+          maxGuesses={statsGuesses}
+          note={mine && mine.importedPlayed > 0 ? `Includes ${mine.importedPlayed} games imported from this device.` : undefined}
+          onClose={closeModal}
+        />
       )}
     </>
   );
@@ -207,8 +333,9 @@ export default function App() {
       <>
         <Landing
           daily={daily}
-          dailyGame={daily && storage.dailyGame("daily", daily.puzzle)}
-          photoGame={daily && storage.dailyGame("photo", daily.puzzle)}
+          dailyGame={statusGame("daily")}
+          photoGame={statusGame("photo")}
+          account={accountButton(menuBtn)}
           run={run}
           challenge={challenge}
           onDismissChallenge={() => setChallenge(null)}
@@ -223,7 +350,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <Header onHome={() => setScreen("menu")} onHelp={() => setModal("help")} onStats={() => setModal("stats")} />
+      <Header onHome={() => setScreen("menu")} onHelp={() => setModal("help")} onStats={() => setModal("stats")} account={accountButton(headerBtn)} />
 
       <main className="mx-auto max-w-2xl space-y-4 px-4 py-6">
         <div className="flex rounded-full bg-white p-1 shadow-sm ring-1 ring-purple-western/10 dark:bg-white/10 dark:ring-white/10" role="tablist">
@@ -241,6 +368,12 @@ export default function App() {
             </button>
           ))}
         </div>
+
+        {game?.server && game.scored === false && (
+          <p className="rounded-xl bg-purple-mist px-4 py-2 text-center text-xs font-semibold text-purple-western dark:bg-white/10 dark:text-purple-200">
+            This game started before you signed in, so it won't count for a score.
+          </p>
+        )}
 
         {game && (
           <>

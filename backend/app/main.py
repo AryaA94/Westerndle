@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import random
+from types import SimpleNamespace
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -21,6 +22,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from . import puzzle as pz
+from . import accounts as acc
 from . import photo as ph
 from sqlalchemy.exc import IntegrityError
 
@@ -108,6 +110,8 @@ def create_app(
     photo_dir: Path = PHOTO_DIR,
     data_file: Path = DATA_FILE,
     facts_file: Path = FACTS_FILE,
+    google_client_id: str | None = None,
+    google_verifier=None,
 ) -> FastAPI:
     engine = make_engine(database_url)
 
@@ -218,6 +222,21 @@ def create_app(
                 raise HTTPException(400, "invalid practice token")
         return building_or_404(request, answer_id)
 
+    def feedback(request: Request, g: BuildingRow, answer: BuildingRow) -> dict:
+        result = score_guess(_to_building(g), _to_building(answer))
+        # The guess's own position is public; the map on the end screen plots it.
+        result.update(photo=photo_url(g), lat=g.lat, lon=g.lon)
+        return result
+
+    def reveal_payload(request: Request, a: BuildingRow) -> dict:
+        return {"id": a.id, "name": a.name, "lat": a.lat, "lon": a.lon, "photo": photo_url(a), "photoCredit": a.photo_credit, "photoSource": a.photo_source, **facts_for(request, a.id)}
+
+    def clue_list(a: BuildingRow, count: int, mode: str) -> list[dict]:
+        return [
+            {"key": key, "label": label, "after": after, "value": clue_value(a, key) if count >= after else None}
+            for after, key, label in (STREAK_CLUES if mode == "streak" else CLUES)
+        ]
+
     # --- routes ---------------------------------------------------------------
 
     @app.get("/api/health")
@@ -268,33 +287,33 @@ def create_app(
 
     @app.post("/api/guess")
     def guess(body: GuessIn, request: Request):
+        if acc.locked_game(request, Session, body.mode, body.puzzle) is not None:
+            raise HTTPException(403, "signed-in players guess through their account")
         g = building_or_404(request, body.buildingId)
         answer = answer_for(request, body.mode, body.puzzle, body.token)
-        result = score_guess(_to_building(g), _to_building(answer))
-        # The guess's own position is public; the map on the end screen plots it.
-        result.update(photo=photo_url(g), lat=g.lat, lon=g.lon)
-        return result
+        return feedback(request, g, answer)
 
     @app.post("/api/reveal")
     def reveal(body: RevealIn, request: Request):
         """The answer, once a player has used all their guesses."""
-        if body.guesses < max_guesses(body.mode):
+        locked = acc.locked_game(request, Session, body.mode, body.puzzle)
+        # For a signed-in player's game the server's own record decides, not the client's count.
+        if (locked is not None and not locked[1]) or (locked is None and body.guesses < max_guesses(body.mode)):
             raise HTTPException(403, "keep guessing")
-        a = answer_for(request, body.mode, body.puzzle, body.token)
-        return {"id": a.id, "name": a.name, "lat": a.lat, "lon": a.lon, "photo": photo_url(a), "photoCredit": a.photo_credit, "photoSource": a.photo_source, **facts_for(request, a.id)}
+        return reveal_payload(request, answer_for(request, body.mode, body.puzzle, body.token))
 
     @app.post("/api/clues")
     def clues(body: RevealIn, request: Request):
         """The free clues unlocked so far, plus the ones still locked (without their values)."""
-        a = answer_for(request, body.mode, body.puzzle, body.token)
-        return [
-            {"key": key, "label": label, "after": after, "value": clue_value(a, key) if body.guesses >= after else None}
-            for after, key, label in (STREAK_CLUES if body.mode == "streak" else CLUES)
-        ]
+        locked = acc.locked_game(request, Session, body.mode, body.puzzle)
+        count = locked[0] if locked is not None else body.guesses
+        return clue_list(answer_for(request, body.mode, body.puzzle, body.token), count, body.mode)
 
     @app.post("/api/hint")
     def hint(body: RevealIn, request: Request):
         """First letter of the answer, once the mode's hint has unlocked."""
+        if acc.locked_game(request, Session, body.mode, body.puzzle) is not None:
+            raise HTTPException(403, "signed-in players get hints through their account")
         after = hint_after(body.mode)
         if after is None:
             raise HTTPException(403, "endless mode has no first-letter hint")
@@ -314,6 +333,9 @@ def create_app(
         if level < 0:
             raise HTTPException(422, "level can't be negative")
         level = min(level, PHOTO_GUESSES - 1)
+        locked = acc.locked_game(request, Session, "photo", puzzle)
+        if locked is not None and not locked[1]:
+            level = min(level, locked[0])  # a signed-in player only gets the zoom their own guesses have earned
         b = building_or_404(request, photo_answer_id(request, check_active(puzzle)))
         focus = tuple(b.photo_focus) if b.photo_focus else (0.5, 0.5)
         jpeg = ph.render(photo_dir / b.photo, level, PHOTO_GUESSES, focus)
@@ -338,6 +360,26 @@ def create_app(
     def stats(puzzle: int, mode: Literal["daily", "photo"] = "daily"):
         with Session() as s:
             return play_stats(s, puzzle, max_guesses(mode), mode)
+
+    # --- accounts ------------------------------------------------------------------
+    client_id = google_client_id if google_client_id is not None else (os.environ.get("GOOGLE_CLIENT_ID") or None)
+    acc.register_accounts(
+        app,
+        Session=Session,
+        client_id=client_id,
+        verify=google_verifier or (lambda token: acc.verify_google_token(token, client_id)),
+        h=SimpleNamespace(
+            buildings=buildings,
+            building_or_404=building_or_404,
+            resolve_answer=lambda request, mode, puzzle: answer_for(request, mode, puzzle, None),
+            feedback=feedback,
+            reveal=reveal_payload,
+            clues=clue_list,
+            max_guesses=max_guesses,
+            hint_after=hint_after,
+        ),
+    )
+    app.state.Session = Session
 
     # --- built frontend (production) -------------------------------------------
     static_dir = static_dir or Path(os.environ.get("WESTERNDLE_STATIC", Path(__file__).resolve().parents[2] / "frontend" / "dist"))

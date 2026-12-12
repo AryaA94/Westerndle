@@ -22,8 +22,9 @@ export function Landing(props: {
   onPlay: (mode: Mode) => void;
   onHelp: () => void;
   onStats: () => void;
+  account?: React.ReactNode;
 }) {
-  const { daily, dailyGame, photoGame, run, challenge, onDismissChallenge, onPlay, onHelp, onStats } = props;
+  const { daily, dailyGame, photoGame, run, challenge, onDismissChallenge, onPlay, onHelp, onStats, account } = props;
   const countdown = useCountdown();
   const [yesterday, setYesterday] = useState<Yesterday | null>(null);
   useEffect(() => {
@@ -54,6 +55,7 @@ export function Landing(props: {
             ))}
           </div>
           <div className="flex items-center gap-2">
+            {account}
             <RoundButton label="Statistics" onClick={onStats}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <rect x="3" y="12" width="4" height="9" rx="1" />

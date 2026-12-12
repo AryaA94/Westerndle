@@ -17,3 +17,7 @@ services:
       # Decides the daily building order. Render generates a random value once.
       - key: WESTERNDLE_SECRET
         generateValue: true
+      # Public by design (it appears in every page that shows the Google button), so it's not a secret.
+      # Add https://westerndle.onrender.com as an Authorized JavaScript origin for it in Google Cloud Console.
+      - key: GOOGLE_CLIENT_ID
+        value: 888826951130-up0i05pcvo4i21nj5oomhj6b0m6be9oh.apps.googleusercontent.com

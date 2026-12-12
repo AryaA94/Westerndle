@@ -87,6 +87,46 @@ an AI coding assistant.
 - **Global stats.** Finished daily games are stored in PostgreSQL and
   aggregated into a per-puzzle guess distribution.
 
+## Accounts
+
+Optional Google sign-in. Playing without an account always works.
+
+- **What an account adds:** daily and photo games are kept by the server, so a
+  game in progress follows you between devices, the server counts the guesses
+  itself, and one result per game per day is saved to a generic `scores` table
+  (`user, game_key, puzzle_date, points, details, created_at`). Win = guesses left
+  plus one (daily 1 to 7), loss = 0. Endless stays unscored.
+- **Guest to account:** the first sign-in imports the streaks and stats saved in
+  the browser. They're clamped, stored in `imported_stats` (marked imported)
+  and never written to `scores`, so any leaderboard built on `scores` can't
+  include them. A game begun as a guest carries over but never scores.
+- **Security:** the server checks Google's ID token (signature, audience,
+  issuer, expiry, verified email) and sets a random `HttpOnly`, `SameSite=Lax`
+  session cookie (`Secure` over https). Only a hash of it is stored. Browser
+  requests from another site are refused. For a signed-in player the old
+  reveal/hint/clues/guess endpoints for daily and photo use the server's own
+  count, so they can't be used to peek at an answer.
+- **Known limit:** someone with no cookie can still call those older endpoints, so
+  today's answer isn't hidden from a determined cheater. Counting guests'
+  guesses too (and rate limits) should come before any public leaderboard.
+
+**Run it with sign-in locally.** In Google Cloud Console, open the OAuth client and
+add `http://localhost:8000` and `http://localhost:5173` under *Authorized
+JavaScript origins* (and your Render address for production). Then:
+
+```bash
+cd backend && pip install -r requirements.txt
+echo "GOOGLE_CLIENT_ID=<your client id>" > .env.local   # gitignored
+uvicorn app.main:app --reload --env-file .env.local
+```
+
+```bash
+cd frontend && npm install && npm run build   # serves at http://localhost:8000
+```
+
+Or use `npm run dev` for http://localhost:5173, which proxies `/api` to port 8000.
+Without `GOOGLE_CLIENT_ID` the sign-in button is hidden.
+
 ## Put it online (free)
 
 The app runs on [Render](https://render.com)'s free tier and the database on
@@ -188,5 +228,7 @@ takes.
 | POST | `/api/reveal` | Get the answer once all guesses are used |
 | GET | `/api/photo/{puzzle}/{level}` | Photo-mode picture at a zoom level |
 | GET | `/api/photos/{id}` | A building's full photo (end screen) |
+| POST | `/api/auth/google`, `/api/auth/logout` · GET `/api/auth/config`, `/api/me` | Sign in and out, who am I |
+| GET/POST | `/api/me/games…`, `/api/me/stats`, `/api/me/import` | Server-held games, stats, one-time import |
 | POST | `/api/results` | Record a finished daily game |
 | GET | `/api/stats/{puzzle}` | Global results for one puzzle |
