@@ -196,5 +196,76 @@
       }
     ]
   },
-  "lore": {}
+  "lore": {
+    "seb": [
+      {
+        "text": "Students say tunnels link Spencer Engineering to the Law Building, Alumni Hall or Thames Hall, handy for dodging bad weather.",
+        "heard": "r/UWO thread “Tunnels Around Campus”, as summarized by a student. We haven’t opened the thread ourselves.",
+        "url": null
+      }
+    ],
+    "law": [
+      {
+        "text": "Students say a tunnel runs from Spencer Engineering to the Law Building, and you can use it to skip the weather.",
+        "heard": "r/UWO thread “Tunnels Around Campus”, as summarized by a student. We haven’t opened the thread ourselves.",
+        "url": null
+      }
+    ],
+    "ah": [
+      {
+        "text": "Students say a tunnel connects Spencer Engineering to Alumni Hall.",
+        "heard": "r/UWO thread “Tunnels Around Campus”, as summarized by a student. We haven’t opened the thread ourselves.",
+        "url": null
+      }
+    ],
+    "th": [
+      {
+        "text": "Students say you can get from Spencer Engineering to Thames Hall underground. One commenter described a longer route through Thames Hall, Somerville House, University College and Physics that ends up at the Natural Sciences Centre.",
+        "heard": "r/UWO thread “Tunnels Around Campus”, as summarized by a student. We haven’t opened the thread ourselves.",
+        "url": null
+      }
+    ],
+    "sh": [
+      {
+        "text": "Students say Somerville House sits on an underground route that links up with University College and Physics. They also mention a tunnel between Somerville and Weldon Library that they say is closed.",
+        "heard": "r/UWO thread “Tunnels Around Campus”, as summarized by a student. We haven’t opened the thread ourselves.",
+        "url": null
+      }
+    ],
+    "wl": [
+      {
+        "text": "Students say there's a tunnel between Weldon Library and Somerville House, but that it's closed.",
+        "heard": "r/UWO thread “Tunnels Around Campus”, as summarized by a student. We haven’t opened the thread ourselves.",
+        "url": null
+      }
+    ],
+    "nsc": [
+      {
+        "text": "Students say tunnels connect the Natural Sciences Centre to the Biological and Geological Sciences Building.",
+        "heard": "r/UWO thread “Tunnels Around Campus”, as summarized by a student. We haven’t opened the thread ourselves.",
+        "url": null
+      }
+    ],
+    "bgs": [
+      {
+        "text": "Students say tunnels connect the Biological and Geological Sciences Building to the Natural Sciences Centre.",
+        "heard": "r/UWO thread “Tunnels Around Campus”, as summarized by a student. We haven’t opened the thread ourselves.",
+        "url": null
+      }
+    ],
+    "pab": [
+      {
+        "text": "Students say the Physics and Astronomy Building is on an underground route that links Somerville House and University College, and eventually reaches the Natural Sciences Centre.",
+        "heard": "r/UWO thread “Tunnels Around Campus”, as summarized by a student. We haven’t opened the thread ourselves.",
+        "url": null
+      }
+    ],
+    "uc": [
+      {
+        "text": "Students say University College is part of an underground route running through Spencer Engineering, Thames Hall, Somerville House and Physics.",
+        "heard": "r/UWO thread “Tunnels Around Campus”, as summarized by a student. We haven’t opened the thread ourselves.",
+        "url": null
+      }
+    ]
+  }
 }
