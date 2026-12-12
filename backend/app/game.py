@@ -17,10 +17,12 @@ MAX_CAMPUS_DISTANCE_M = 2_500.0
 
 # Within this many years a "built" guess counts as close.
 YEAR_CLOSE_WINDOW = 10
-# Within this many floors a "floors" guess counts as close.
-FLOORS_CLOSE_WINDOW = 1
+# A size guess is "correct" within 10% of the answer's gross floor area, "close" within 35%.
+SIZE_CORRECT_RATIO = 0.10
+SIZE_CLOSE_RATIO = 0.35
 
-Match = Literal["correct", "close", "wrong"]
+# "unknown" means we have no verified data for the guess or the answer, so the tile says nothing.
+Match = Literal["correct", "close", "wrong", "unknown"]
 Hint = Literal["higher", "lower", None]
 
 COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
@@ -34,8 +36,8 @@ class Building:
     lon: float
     zone: str
     category: str
-    year_built: int
-    floors: int
+    year_built: int | None  # None when Western doesn't list a year
+    size_sqft: int | None  # gross floor area, from Western's Facilities Management
 
 
 def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -75,6 +77,17 @@ def compare_numeric(guess: int, answer: int, close_window: int) -> tuple[Match, 
     return match, ("higher" if answer > guess else "lower")
 
 
+def compare_size(guess: int, answer: int) -> tuple[Match, Hint]:
+    """Gross floor area, compared by ratio: buildings are 'about the same size' within 10%."""
+    off = abs(guess - answer) / answer
+    if off <= SIZE_CORRECT_RATIO:
+        return "correct", None
+    return ("close" if off <= SIZE_CLOSE_RATIO else "wrong"), ("higher" if answer > guess else "lower")
+
+
+UNKNOWN = {"match": "unknown", "hint": None}
+
+
 def compare_category(guess: str, answer: str) -> Match:
     return "correct" if guess == answer else "wrong"
 
@@ -87,8 +100,21 @@ def score_guess(guess: Building, answer: Building) -> dict:
         dist = haversine_m(guess.lat, guess.lon, answer.lat, answer.lon)
         direction = compass_point(bearing_deg(guess.lat, guess.lon, answer.lat, answer.lon))
 
-    year_match, year_hint = compare_numeric(guess.year_built, answer.year_built, YEAR_CLOSE_WINDOW)
-    floor_match, floor_hint = compare_numeric(guess.floors, answer.floors, FLOORS_CLOSE_WINDOW)
+    same = guess.id == answer.id
+    if same:
+        year = {"value": guess.year_built, "match": "correct", "hint": None}
+        size = {"value": guess.size_sqft, "match": "correct", "hint": None}
+    else:
+        if guess.year_built is None or answer.year_built is None:
+            year = {"value": guess.year_built, **UNKNOWN}
+        else:
+            m, h = compare_numeric(guess.year_built, answer.year_built, YEAR_CLOSE_WINDOW)
+            year = {"value": guess.year_built, "match": m, "hint": h}
+        if guess.size_sqft is None or answer.size_sqft is None:
+            size = {"value": guess.size_sqft, **UNKNOWN}
+        else:
+            m, h = compare_size(guess.size_sqft, answer.size_sqft)
+            size = {"value": guess.size_sqft, "match": m, "hint": h}
 
     return {
         "buildingId": guess.id,
@@ -96,8 +122,8 @@ def score_guess(guess: Building, answer: Building) -> dict:
         "correct": guess.id == answer.id,
         "zone": {"value": guess.zone, "match": compare_category(guess.zone, answer.zone)},
         "category": {"value": guess.category, "match": compare_category(guess.category, answer.category)},
-        "yearBuilt": {"value": guess.year_built, "match": year_match, "hint": year_hint},
-        "floors": {"value": guess.floors, "match": floor_match, "hint": floor_hint},
+        "yearBuilt": year,
+        "size": size,
         "distanceM": round(dist),
         "direction": direction,
         "proximity": proximity_pct(dist),

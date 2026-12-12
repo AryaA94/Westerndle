@@ -3,7 +3,7 @@ import type { Match, StreakRun, Feedback } from "./types";
 const W = 1080;
 const H = 1350;
 const FONT = '"Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif';
-const SQUARE: Record<Match, string> = { correct: "#ffffff", close: "#d9a520", wrong: "rgba(255,255,255,0.24)" };
+const SQUARE: Record<Match, string> = { correct: "#ffffff", close: "#d9a520", wrong: "rgba(255,255,255,0.24)", unknown: "rgba(255,255,255,0.08)" };
 
 export interface CardInput {
   title: string; // e.g. "Daily #101", "Photo #101", "Endless"
@@ -21,7 +21,7 @@ export function dailyCard(opts: { mode: "daily" | "photo"; puzzle: number; guess
     title: `${mode === "photo" ? "Photo" : "Daily"} #${puzzle}`,
     headline: won ? `${guesses.length}/${maxGuesses}` : `X/${maxGuesses}`,
     sub: won ? (guesses.length <= 2 ? "Wow. Nailed it!" : "Solved it!") : "Out of guesses",
-    rows: guesses.map((g) => [g.zone.match, g.category.match, g.yearBuilt.match, g.floors.match]),
+    rows: guesses.map((g) => [g.zone.match, g.category.match, g.yearBuilt.match, g.size.match]),
     maxRows: maxGuesses,
     url,
   };

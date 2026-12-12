@@ -2,7 +2,7 @@
 
 A daily "-dle" guessing game for **Western University** campus buildings. Every
 day there's a new mystery building. Each guess shows how close you are: the
-campus zone, the building type, the year it was built, how many floors it has,
+campus zone, the building type, the year it was built, how big it is,
 and the distance and compass direction to the answer.
 
 - **Daily mode**: one building per day, 7 guesses, rolling over at midnight London, ON time. It tracks
@@ -138,10 +138,18 @@ takes.
   in `osm_name`, and `python tools/osm_sync.py --fetch` (run from `backend/`)
   re-downloads and updates them. **Zones** (Core / North / South) are worked
   out from position by the same script.
-- **Floor counts** marked `"floors"` in a building's `verified` list are from
-  OpenStreetMap too.
-- **Years built**, and any floor count not marked verified, were written from
-  memory. Check them against Western's facilities pages before launch.
+- **Year built and size** come from [Western's Facilities Management building
+  list](https://uwo.ca/fm/client_services/building_info.html): the original
+  construction year and gross floor area. Each building names its entry in
+  `fm_name`, and `python tools/fm_sync.py --fetch` re-downloads and updates
+  them. Where Western lists no year or area (Lawson Hall, the Student Services
+  Building, and the affiliated colleges) the value is `null`: the game shows a
+  dashed **?** tile, which tells you nothing, and such a building is never the
+  answer. A test requires every year and size to name its source.
+- **Floor counts were dropped.** There's no public source for them (Western's
+  floor plans are behind a staff login), so the old Floors tile became **Size**.
+- **Type** is the game's own classification by a building's main use, not an
+  official label.
 - **Photos** are freely licensed, from Wikimedia Commons, and listed with
   their credits in `tools/photos.json`. `python tools/fetch_photos.py` (from
   `backend/`) downloads any that are missing into `backend/data/photos`. To add

@@ -1,4 +1,5 @@
-export type Match = "correct" | "close" | "wrong";
+/** "unknown": we have no verified data for this building, so the tile says nothing. */
+export type Match = "correct" | "close" | "wrong" | "unknown";
 export type Hint = "higher" | "lower" | null;
 /** "daily" is the classic daily puzzle, "photo" the daily photo puzzle, "streak" endless mode. */
 export type Mode = "daily" | "photo" | "streak";
@@ -34,8 +35,9 @@ export interface Feedback {
   correct: boolean;
   zone: { value: string; match: Match };
   category: { value: string; match: Match };
-  yearBuilt: { value: number; match: Match; hint: Hint };
-  floors: { value: number; match: Match; hint: Hint };
+  yearBuilt: { value: number | null; match: Match; hint: Hint };
+  /** Gross floor area in square feet, from Western's Facilities Management list. */
+  size: { value: number | null; match: Match; hint: Hint };
   distanceM: number;
   direction: string | null;
   proximity: number;

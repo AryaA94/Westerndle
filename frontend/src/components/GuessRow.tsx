@@ -1,4 +1,4 @@
-import { DIRECTION_DEGREES, formatDistance } from "../logic";
+import { DIRECTION_DEGREES, formatDistance, formatSize } from "../logic";
 import type { Feedback } from "../types";
 import { Tile } from "./Tile";
 
@@ -39,7 +39,7 @@ export function GuessRow({ g, index }: { g: Feedback; index: number }) {
         <Tile label="Zone" value={g.zone.value} match={g.zone.match} delay={0} />
         <Tile label="Type" value={g.category.value} match={g.category.match} delay={90} />
         <Tile label="Built" value={g.yearBuilt.value} match={g.yearBuilt.match} hint={g.yearBuilt.hint} delay={180} />
-        <Tile label="Floors" value={g.floors.value} match={g.floors.match} hint={g.floors.hint} delay={270} />
+        <Tile label="Size" value={g.size.value === null ? null : formatSize(g.size.value)} match={g.size.match} hint={g.size.hint} delay={270} />
       </div>
 
       {/* How close this guess is, across campus. */}

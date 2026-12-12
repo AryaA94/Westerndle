@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyResult, challengeUrl, compareChallenge, emptyStats, finishStreakRound, parseChallenge, streakExclude, formatDistance, searchBuildings, shareText, streakShareText } from "./logic";
+import { applyResult, challengeUrl, compareChallenge, emptyStats, finishStreakRound, parseChallenge, streakExclude, formatDistance, formatSize, searchBuildings, shareText, streakShareText } from "./logic";
 import type { Feedback, StreakRun } from "./types";
 
 const fb = (over: Partial<Feedback>): Feedback => ({
@@ -7,7 +7,7 @@ const fb = (over: Partial<Feedback>): Feedback => ({
   zone: { value: "Core", match: "wrong" },
   category: { value: "Academic", match: "correct" },
   yearBuilt: { value: 1960, match: "close", hint: "higher" },
-  floors: { value: 4, match: "wrong", hint: "lower" },
+  size: { value: 40000, match: "wrong", hint: "lower" },
   distanceM: 420, direction: "NE", proximity: 83, photo: null, lat: 43, lon: -81,
   ...over,
 });
@@ -16,7 +16,7 @@ describe("shareText", () => {
   it("renders a spoiler-free grid", () => {
     const text = shareText({
       puzzle: 77,
-      guesses: [fb({}), fb({ correct: true, zone: { value: "Core", match: "correct" }, yearBuilt: { value: 1960, match: "correct", hint: null }, floors: { value: 4, match: "correct", hint: null } })],
+      guesses: [fb({}), fb({ correct: true, zone: { value: "Core", match: "correct" }, yearBuilt: { value: 1960, match: "correct", hint: null }, size: { value: 40000, match: "correct", hint: null } })],
       won: true, maxGuesses: 8, url: "https://example.com",
     });
     expect(text).toBe("Westerndle #77 2/8\n⬜🟪🟨⬜ ↗️ 420 m\n🟪🟪🟪🟪 🎓\nhttps://example.com");
@@ -130,4 +130,16 @@ describe("friend challenges", () => {
     expect(compareChallenge(null, 7)).toBe("lose");
     expect(compareChallenge(null, null)).toBe("both-missed");
   });
+});
+
+describe("formatSize", () => {
+  it("rounds big buildings to thousands", () => {
+    expect(formatSize(76226)).toBe("76k ft²");
+    expect(formatSize(8400)).toBe("8,400 ft²");
+  });
+});
+
+it("shows unknown tiles as black squares in the share text", () => {
+  const g = fb({ yearBuilt: { value: null, match: "unknown", hint: null } });
+  expect(shareText({ puzzle: 1, guesses: [g], won: false, maxGuesses: 7, url: "u" })).toContain("⬜🟪⬛⬜");
 });

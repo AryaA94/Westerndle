@@ -33,13 +33,14 @@ export function HelpModal({ maxGuesses, photoGuesses, onClose }: { maxGuesses: n
             <Tile label="Zone" value="Core" match="correct" />
             <Tile label="Type" value="Library" match="wrong" />
             <Tile label="Built" value={1972} match="close" hint="lower" />
-            <Tile label="Floors" value={5} match="correct" />
+            <Tile label="Size" value="76k ft²" match="correct" />
           </div>
           <ul className="space-y-1 text-sm">
-            <li><b className="text-purple-western dark:text-purple-300">Purple</b>: exactly right (Zone and Floors here).</li>
-            <li><b className="text-close">Gold</b>: close, within 10 years or 1 floor.</li>
+            <li><b className="text-purple-western dark:text-purple-300">Purple</b>: right (Zone here, and Size, which means within 10%).</li>
+            <li><b className="text-close">Gold</b>: close (within 10 years, or within about a third of the size).</li>
             <li><b>White</b>: not a match (the answer isn't a library).</li>
-            <li><b>▲ / ▼</b>: the answer is later (▲) or earlier (▼). Here it was built before 1972.</li>
+            <li><b>▲ / ▼</b>: the answer is later or bigger (▲), or earlier or smaller (▼). Here it was built before 1972.</li>
+            <li><b>?</b>: a dashed tile means we have no verified data for that building, so it tells you nothing.</li>
           </ul>
         </>
       ),

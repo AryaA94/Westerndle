@@ -1,0 +1,1960 @@
+[
+ {
+  "name": "3M Centre",
+  "abbr": "3M",
+  "lat": 43.0073513,
+  "lon": -81.2763493,
+  "events": [
+   {
+    "year": 1996,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 34335
+ },
+ {
+  "name": "Academic Pavilion",
+  "abbr": "AP",
+  "lat": null,
+  "lon": null,
+  "events": [
+   {
+    "year": 2018,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 29401
+ },
+ {
+  "name": "Advanced Facility For Avian Research",
+  "abbr": "AFAR",
+  "lat": 43.010495012915996,
+  "lon": -81.2800312276644,
+  "events": [
+   {
+    "year": 2008,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 16705
+ },
+ {
+  "name": "Alumni Hall",
+  "abbr": "AH",
+  "lat": 43.006153176931456,
+  "lon": -81.27477842238233,
+  "events": [
+   {
+    "year": 1965,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1996,
+    "label": "Elevator Additions"
+   }
+  ],
+  "area_sqft": 76226
+ },
+ {
+  "name": "Amit Chakma Engineering Building",
+  "abbr": "ACEB",
+  "lat": 43.00413552275,
+  "lon": -81.27637421710672,
+  "events": [
+   {
+    "year": 2016,
+    "label": "Spencer Engineering Building Addition"
+   }
+  ],
+  "area_sqft": 103710
+ },
+ {
+  "name": "Arts & Humanities Building",
+  "abbr": "AHB",
+  "lat": 43.00773390531458,
+  "lon": -81.27279047697814,
+  "events": [
+   {
+    "year": 1956,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1961,
+    "label": "Library Addition"
+   },
+   {
+    "year": 1968,
+    "label": "Additions"
+   },
+   {
+    "year": 2006,
+    "label": "Name: Ivey Business School"
+   },
+   {
+    "year": 2014,
+    "label": "Name: Arts & Humanity Building"
+   }
+  ],
+  "area_sqft": 111325
+ },
+ {
+  "name": "Biological & Geological Greenhouses",
+  "abbr": "BGG",
+  "lat": 43.011001841527296,
+  "lon": -81.27145757382435,
+  "events": [
+   {
+    "year": 1956,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1961,
+    "label": "East Addition/ Tunnel"
+   },
+   {
+    "year": 1963,
+    "label": "South Addition"
+   }
+  ],
+  "area_sqft": 11595
+ },
+ {
+  "name": "Biological & Geological Sciences Building",
+  "abbr": "BGSB",
+  "lat": 43.01107783096004,
+  "lon": -81.27248902897753,
+  "events": [
+   {
+    "year": 1957,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1964,
+    "label": "North Additions"
+   },
+   {
+    "year": 2006,
+    "label": "Penthouse Additions"
+   },
+   {
+    "year": 2007,
+    "label": "Materials Science"
+   }
+  ],
+  "area_sqft": 221097
+ },
+ {
+  "name": "Biotron",
+  "abbr": "BIO",
+  "lat": 43.011395,
+  "lon": -81.271874,
+  "events": [
+   {
+    "year": 2005,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 40619
+ },
+ {
+  "name": "Boundary Level Wind Tunnel",
+  "abbr": "BLWT",
+  "lat": 43.00388387914192,
+  "lon": -81.27571188821537,
+  "events": [
+   {
+    "year": 1982,
+    "label": "Original Construction"
+   },
+   {
+    "year": 2001,
+    "label": "Office Addition"
+   },
+   {
+    "year": 2016,
+    "label": "West Entrance"
+   }
+  ],
+  "area_sqft": 34361
+ },
+ {
+  "name": "Chemistry Building",
+  "abbr": "CHB",
+  "lat": 43.01195091550745,
+  "lon": -81.27258281710661,
+  "events": [
+   {
+    "year": 1963,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1975,
+    "label": "North Addition"
+   },
+   {
+    "year": 2004,
+    "label": "Lower Penthouse Addition"
+   },
+   {
+    "year": 2005,
+    "label": "Chemical Storage"
+   }
+  ],
+  "area_sqft": 115267
+ },
+ {
+  "name": "Claudette MacKay-Lassonde Pavilion",
+  "abbr": "CMLP",
+  "lat": 43.00510874952531,
+  "lon": -81.27557926669566,
+  "events": [
+   {
+    "year": 2008,
+    "label": "Spencer Enigeering Building Addition"
+   }
+  ],
+  "area_sqft": 256170
+ },
+ {
+  "name": "Clinical Skills Learning Building (Dr. Don Rix)",
+  "abbr": "CSB",
+  "lat": 43.01008368716914,
+  "lon": -81.27469258753075,
+  "events": [
+   {
+    "year": 2005,
+    "label": "Original Construction 2006 3rd Floor Addition"
+   }
+  ],
+  "area_sqft": 26596
+ },
+ {
+  "name": "Collip Building",
+  "abbr": "CB",
+  "lat": 43.01053134594973,
+  "lon": -81.2714427440927,
+  "events": [
+   {
+    "year": 1945,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1948,
+    "label": "North Addition"
+   },
+   {
+    "year": 1978,
+    "label": "Mechanical Room Addition"
+   },
+   {
+    "year": 1992,
+    "label": "Collip Upgrading"
+   },
+   {
+    "year": 1990,
+    "label": "WSC Connection"
+   }
+  ],
+  "area_sqft": 13371
+ },
+ {
+  "name": "Cronyn Observatory",
+  "abbr": "CO",
+  "lat": 43.00559117068538,
+  "lon": -81.27541533395795,
+  "events": [
+   {
+    "year": 1939,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 1416
+ },
+ {
+  "name": "Dental Sciences Building",
+  "abbr": "DSB",
+  "lat": 43.01127477909053,
+  "lon": -81.274298495271,
+  "events": [
+   {
+    "year": 1966,
+    "label": "Original Construction 1975 6th Floor Alterations"
+   },
+   {
+    "year": 2000,
+    "label": "Clinic Addition"
+   }
+  ],
+  "area_sqft": 251885
+ },
+ {
+  "name": "Elborn College",
+  "abbr": "EC",
+  "lat": 43.003045124478234,
+  "lon": -81.27788708203462,
+  "events": [
+   {
+    "year": 1965,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1970,
+    "label": "Addition 1981 2nd Floor Add. Gym 1989 2nd Floor Addition"
+   },
+   {
+    "year": 1990,
+    "label": "Student Lounge"
+   },
+   {
+    "year": 1991,
+    "label": "West Addition"
+   },
+   {
+    "year": 2000,
+    "label": "N.A.C. Addition"
+   }
+  ],
+  "area_sqft": 156203
+ },
+ {
+  "name": "Facilities Management",
+  "abbr": "FM",
+  "lat": null,
+  "lon": null,
+  "events": [
+   {
+    "year": 1990,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 2935
+ },
+ {
+  "name": "Faculty of Education Building (John George Althouse)",
+  "abbr": "FEB",
+  "lat": 42.99916883987619,
+  "lon": -81.2780423612851,
+  "events": [
+   {
+    "year": 1966,
+    "label": "Original Construction"
+   },
+   {
+    "year": 2021,
+    "label": "Indigenous Learning Space"
+   }
+  ],
+  "area_sqft": 144170
+ },
+ {
+  "name": "FIMS & Nursing Building",
+  "abbr": "FNB",
+  "lat": 43.00626574061804,
+  "lon": -81.27251037464399,
+  "events": [
+   {
+    "year": 2016,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 139040
+ },
+ {
+  "name": "Graphic Services Building",
+  "abbr": "GSB",
+  "lat": 43.010856983095096,
+  "lon": -81.2801219439558,
+  "events": [
+   {
+    "year": 2007,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 16064
+ },
+ {
+  "name": "Health Science Addition",
+  "abbr": "HSA",
+  "lat": 43.01090877336592,
+  "lon": -81.27370480162784,
+  "events": [
+   {
+    "year": 1974,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 73304
+ },
+ {
+  "name": "Health Science Building (Arthur and Sonia Labatt)",
+  "abbr": "HSB",
+  "lat": 43.005497830231896,
+  "lon": -81.27240574004584,
+  "events": [
+   {
+    "year": 2003,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 82418
+ },
+ {
+  "name": "International and Graduate Affairs Building",
+  "abbr": "IGAB",
+  "lat": 43.0073513,
+  "lon": -81.2763493,
+  "events": [
+   {
+    "year": 1985,
+    "label": "Original Construction (NCMRD)"
+   },
+   {
+    "year": 2001,
+    "label": "Atrium"
+   },
+   {
+    "year": 2006,
+    "label": "Renamed to LNCPM"
+   },
+   {
+    "year": 2014,
+    "label": "Renamed to IGAB"
+   }
+  ],
+  "area_sqft": 58279
+ },
+ {
+  "name": "Ivey Building (Richard Ivey)",
+  "abbr": "IVEY",
+  "lat": 43.00442456664341,
+  "lon": -81.2772524774118,
+  "events": [
+   {
+    "year": 2012,
+    "label": "Original Construction"
+   },
+   {
+    "year": 2013,
+    "label": "Phase II"
+   }
+  ],
+  "area_sqft": 280747
+ },
+ {
+  "name": "Kresge Building",
+  "abbr": "KB",
+  "lat": 43.010394057958614,
+  "lon": -81.27360604395582,
+  "events": [
+   {
+    "year": 1960,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 34335
+ },
+ {
+  "name": "Law Building (Josephine Spencer Niblett)",
+  "abbr": "LB",
+  "lat": 43.00646526416653,
+  "lon": -81.27599652731318,
+  "events": [
+   {
+    "year": 1960,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1967,
+    "label": "Addition"
+   },
+   {
+    "year": 1993,
+    "label": "North Addition 2005 2nd Floor Addition"
+   }
+  ],
+  "area_sqft": 95259
+ },
+ {
+  "name": "Lawson Hall",
+  "abbr": "LWH",
+  "lat": 43.008681806719856,
+  "lon": -81.27423442861179,
+  "events": [
+   {
+    "year": 1933,
+    "label": "Lawson Library"
+   },
+   {
+    "year": 1953,
+    "label": "Lawson North Addition"
+   },
+   {
+    "year": 1954,
+    "label": "Stevenson Hall"
+   },
+   {
+    "year": 1959,
+    "label": "Stevenson Addition"
+   },
+   {
+    "year": 1961,
+    "label": "Lawson South Addition"
+   },
+   {
+    "year": 1966,
+    "label": "Stevenson North East"
+   },
+   {
+    "year": 1972,
+    "label": "Link"
+   },
+   {
+    "year": 1972,
+    "label": "Loading Dock"
+   },
+   {
+    "year": 1973,
+    "label": "Penthouse Expansion"
+   },
+   {
+    "year": 2010,
+    "label": "Penthouse Expansion"
+   },
+   {
+    "year": 2014,
+    "label": "Building Renovation"
+   }
+  ],
+  "area_sqft": 125338
+ },
+ {
+  "name": "Mary Manor",
+  "abbr": "MM",
+  "lat": null,
+  "lon": null,
+  "events": [],
+  "area_sqft": 6741
+ },
+ {
+  "name": "Materials Science Addition",
+  "abbr": "MSA",
+  "lat": 43.01128582715245,
+  "lon": -81.27246541697187,
+  "events": [
+   {
+    "year": 2007,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 58805
+ },
+ {
+  "name": "McIntosh Gallery",
+  "abbr": "MG",
+  "lat": 43.00962050470016,
+  "lon": -81.27331771391312,
+  "events": [
+   {
+    "year": 1941,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 5170
+ },
+ {
+  "name": "Medical Science Building",
+  "abbr": "MSB",
+  "lat": 43.01030787365765,
+  "lon": -81.27427531855709,
+  "events": [
+   {
+    "year": 1963,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1966,
+    "label": "Collip Library Addition"
+   },
+   {
+    "year": 1972,
+    "label": "Library Addition"
+   },
+   {
+    "year": 1984,
+    "label": "Morgue Elevator"
+   },
+   {
+    "year": 1993,
+    "label": "Ed. Resource Centre"
+   },
+   {
+    "year": 2004,
+    "label": "Building Renovation"
+   },
+   {
+    "year": 2005,
+    "label": "Penthouse Expansion"
+   }
+  ],
+  "area_sqft": 186368
+ },
+ {
+  "name": "Middlesex College",
+  "abbr": "MC",
+  "lat": 43.01030787365765,
+  "lon": -81.27427531855709,
+  "events": [
+   {
+    "year": 1959,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1963,
+    "label": "North/South Addition 1980's H/C Elevator"
+   },
+   {
+    "year": 1998,
+    "label": "Rotunda 4th Floor"
+   }
+  ],
+  "area_sqft": 109248
+ },
+ {
+  "name": "Molecular Biology Laboratory",
+  "abbr": "MBL",
+  "lat": 43.01036483160071,
+  "lon": -81.27400095994668,
+  "events": [
+   {
+    "year": 1960,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1982,
+    "label": "Penthouse Addition"
+   }
+  ],
+  "area_sqft": 18942
+ },
+ {
+  "name": "Music Building",
+  "abbr": "MB",
+  "lat": 43.0068524523182,
+  "lon": -81.27119599434178,
+  "events": [
+   {
+    "year": 1970,
+    "label": "Original Construction"
+   },
+   {
+    "year": 2003,
+    "label": "Loading Dock Addition 2013/"
+   },
+   {
+    "year": 2014,
+    "label": "East Addition"
+   }
+  ],
+  "area_sqft": 109364
+ },
+ {
+  "name": "Natural Sciences Centre",
+  "abbr": "NSC",
+  "lat": 43.01065115493879,
+  "lon": -81.27298348878283,
+  "events": [
+   {
+    "year": 1964,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1972,
+    "label": "North Library Addition"
+   },
+   {
+    "year": 1991,
+    "label": "Taylor Library"
+   },
+   {
+    "year": 1993,
+    "label": "Jobs Ontario"
+   },
+   {
+    "year": 2000,
+    "label": "Calssroom Addition"
+   },
+   {
+    "year": 2009,
+    "label": "Brain & Mind Pent."
+   }
+  ],
+  "area_sqft": 177514
+ },
+ {
+  "name": "North Campus Building",
+  "abbr": "NCB",
+  "lat": 43.01033486543144,
+  "lon": -81.26969930227446,
+  "events": [
+   {
+    "year": 2002,
+    "label": "Original Construction 2005 4th Floor Expansion"
+   }
+  ],
+  "area_sqft": 118642
+ },
+ {
+  "name": "Physics and Astronomy Building",
+  "abbr": "PAB",
+  "lat": 43.009827158943686,
+  "lon": -81.27262773111056,
+  "events": [
+   {
+    "year": 1922,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1946,
+    "label": "North Addition"
+   },
+   {
+    "year": 1986,
+    "label": "Rm24 Addition"
+   },
+   {
+    "year": 2011,
+    "label": "Courtyard & Interior Reno"
+   }
+  ],
+  "area_sqft": 106301
+ },
+ {
+  "name": "Photoperiod Laboratory",
+  "abbr": "PPL",
+  "lat": 43.01058691447998,
+  "lon": -81.27183759924485,
+  "events": [
+   {
+    "year": 1971,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 1865
+ },
+ {
+  "name": "Power Plant",
+  "abbr": "PP",
+  "lat": 43.00590180888136,
+  "lon": -81.27377115320427,
+  "events": [
+   {
+    "year": 1922,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1967,
+    "label": "Heating Plant Addition"
+   },
+   {
+    "year": 2002,
+    "label": "South Addition"
+   }
+  ],
+  "area_sqft": 24489
+ },
+ {
+  "name": "Robarts Research Institute",
+  "abbr": "RRI",
+  "lat": 43.01198638010858,
+  "lon": -81.27336445809371,
+  "events": [
+   {
+    "year": 1986,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1998,
+    "label": "North Addition"
+   },
+   {
+    "year": 2002,
+    "label": "East Addition"
+   },
+   {
+    "year": 2008,
+    "label": "Cuddy Addition"
+   }
+  ],
+  "area_sqft": 205174
+ },
+ {
+  "name": "St. James Building",
+  "abbr": "SJB",
+  "lat": null,
+  "lon": null,
+  "events": [
+   {
+    "year": 1962,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 65824
+ },
+ {
+  "name": "Siebens Drake Research Institute",
+  "abbr": "SDRI",
+  "lat": 43.01087276378253,
+  "lon": -81.27663647899713,
+  "events": [
+   {
+    "year": 1948,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1993,
+    "label": "Addition"
+   }
+  ],
+  "area_sqft": 77260
+ },
+ {
+  "name": "Schmeichel Building for Entrepreneurship and Innovation (Ronald D.)",
+  "abbr": "SEI",
+  "lat": null,
+  "lon": null,
+  "events": [
+   {
+    "year": 2024,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 104518
+ },
+ {
+  "name": "Social Science Centre",
+  "abbr": "SSC",
+  "lat": 43.009677430373905,
+  "lon": -81.27505268507699,
+  "events": [
+   {
+    "year": 1970,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 376221
+ },
+ {
+  "name": "Solvent Storage Building",
+  "abbr": "SOL",
+  "lat": 43.00581834619399,
+  "lon": -81.27407116053217,
+  "events": [
+   {
+    "year": 1959,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": null
+ },
+ {
+  "name": "Somerville House",
+  "abbr": "SH",
+  "lat": 43.00796469200296,
+  "lon": -81.27436883663809,
+  "events": [
+   {
+    "year": 1955,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 105951
+ },
+ {
+  "name": "Spencer Engineering Building (Alexander Charles)",
+  "abbr": "SEB",
+  "lat": 43.00570769614826,
+  "lon": -81.27596160042161,
+  "events": [
+   {
+    "year": 1957,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1969,
+    "label": "South Addition"
+   },
+   {
+    "year": 2002,
+    "label": "Classroom Addition"
+   },
+   {
+    "year": 2008,
+    "label": "CML Pavilion"
+   },
+   {
+    "year": 2016,
+    "label": "ACEB (Southwest Addition)"
+   }
+  ],
+  "area_sqft": 256170
+ },
+ {
+  "name": "Staging Building",
+  "abbr": "STAB",
+  "lat": 43.00976887643535,
+  "lon": -81.26863978471195,
+  "events": [
+   {
+    "year": 1968,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1986,
+    "label": "Elevator Addition"
+   }
+  ],
+  "area_sqft": 41030
+ },
+ {
+  "name": "Stevenson Hall",
+  "abbr": "STVH",
+  "lat": 43.00903430589834,
+  "lon": -81.27396338692988,
+  "events": [
+   {
+    "year": 1933,
+    "label": "Lawson Library"
+   },
+   {
+    "year": 1953,
+    "label": "Lawson North Addition"
+   },
+   {
+    "year": 1954,
+    "label": "Stevenson Hall"
+   },
+   {
+    "year": 1959,
+    "label": "Stevenson Addition"
+   },
+   {
+    "year": 1961,
+    "label": "Lawson South Addition"
+   },
+   {
+    "year": 1966,
+    "label": "Stevenson North East"
+   },
+   {
+    "year": 1972,
+    "label": "Link"
+   },
+   {
+    "year": 1972,
+    "label": "Loading Dock"
+   },
+   {
+    "year": 1973,
+    "label": "Penthouse Expansion"
+   },
+   {
+    "year": 2010,
+    "label": "Penthouse Expansion"
+   },
+   {
+    "year": 2014,
+    "label": "Building Renovation"
+   }
+  ],
+  "area_sqft": 125338
+ },
+ {
+  "name": "Support Services Building",
+  "abbr": "SSB",
+  "lat": 43.01066207111356,
+  "lon": -81.27839687794402,
+  "events": [
+   {
+    "year": 2007,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 160000
+ },
+ {
+  "name": "Talbot College",
+  "abbr": "TC",
+  "lat": 43.00781800994964,
+  "lon": -81.270228915769,
+  "events": [
+   {
+    "year": 1964,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 128331
+ },
+ {
+  "name": "Taylor Library (Allyn & Betty)",
+  "abbr": "TL",
+  "lat": 43.01152540884369,
+  "lon": -81.27340837645401,
+  "events": [
+   {
+    "year": 1964,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1972,
+    "label": "North Library Addition"
+   },
+   {
+    "year": 1991,
+    "label": "Taylor Library"
+   },
+   {
+    "year": 1993,
+    "label": "Jobs Ontario"
+   },
+   {
+    "year": 2000,
+    "label": "Calssroom Addition"
+   },
+   {
+    "year": 2009,
+    "label": "Brain & Mind Pent."
+   }
+  ],
+  "area_sqft": 177514
+ },
+ {
+  "name": "Thompson Engineering Building",
+  "abbr": "TEB",
+  "lat": 43.004505647119345,
+  "lon": -81.27538042541576,
+  "events": [
+   {
+    "year": 2002,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 98179
+ },
+ {
+  "name": "Thames Hall",
+  "abbr": "TH",
+  "lat": 43.00725233786981,
+  "lon": -81.27478901912983,
+  "events": [
+   {
+    "year": 1948,
+    "label": "Original Construction"
+   },
+   {
+    "year": 2022,
+    "label": "Renovation"
+   }
+  ],
+  "area_sqft": 92680
+ },
+ {
+  "name": "Thompson Recreation and Athletic Centre",
+  "abbr": "TRAC",
+  "lat": 43.00289409345069,
+  "lon": -81.27597473513275,
+  "events": [
+   {
+    "year": 1974,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1998,
+    "label": "Storage Facility Barrier Free Access"
+   }
+  ],
+  "area_sqft": 101872
+ },
+ {
+  "name": "University College",
+  "abbr": "UC",
+  "lat": 43.00289409345069,
+  "lon": -81.27597473513275,
+  "events": [
+   {
+    "year": 1922,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1962,
+    "label": "West Addition"
+   },
+   {
+    "year": 1967,
+    "label": "North Addition"
+   },
+   {
+    "year": 2018,
+    "label": "Building Renovation"
+   }
+  ],
+  "area_sqft": 117534
+ },
+ {
+  "name": "University Community Centre",
+  "abbr": "UCC",
+  "lat": 43.008777070295594,
+  "lon": -81.27618389675149,
+  "events": [
+   {
+    "year": 1971,
+    "label": "Original East Construction (Phase.1)"
+   },
+   {
+    "year": 1972,
+    "label": "Original West Construction (Phase.2)"
+   },
+   {
+    "year": 1991,
+    "label": "Addition - Phase 1"
+   },
+   {
+    "year": 1993,
+    "label": "Addition - Phase 2"
+   },
+   {
+    "year": 2004,
+    "label": "Staff Health Addition"
+   },
+   {
+    "year": 2007,
+    "label": "Student Services"
+   },
+   {
+    "year": 2008,
+    "label": "Renovation (Phase.1)"
+   },
+   {
+    "year": 2010,
+    "label": "Renovation (Phase.2)"
+   }
+  ],
+  "area_sqft": 381020
+ },
+ {
+  "name": "University YMCA Childcare Centre",
+  "abbr": "UYCC",
+  "lat": 43.01094601845993,
+  "lon": -81.27008000179029,
+  "events": [
+   {
+    "year": 2003,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 17741
+ },
+ {
+  "name": "Ursuline Hall",
+  "abbr": "UH",
+  "lat": null,
+  "lon": null,
+  "events": [
+   {
+    "year": 1924,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1948,
+    "label": "North Addition + Stair"
+   },
+   {
+    "year": 1971,
+    "label": "Marie Rosier Wing"
+   }
+  ],
+  "area_sqft": 89883
+ },
+ {
+  "name": "Visual Arts Centre (John Labatt)",
+  "abbr": "VAC",
+  "lat": 43.01094601845993,
+  "lon": -81.27008000179029,
+  "events": [
+   {
+    "year": 1993,
+    "label": "Visual Arts Centre"
+   }
+  ],
+  "area_sqft": 77206
+ },
+ {
+  "name": "Wampum Learning Lodge",
+  "abbr": "WLL",
+  "lat": 42.99916883987619,
+  "lon": -81.2780423612851,
+  "events": [
+   {
+    "year": 2022,
+    "label": "Renovation to FEB Library"
+   }
+  ],
+  "area_sqft": 11800
+ },
+ {
+  "name": "Weldon Library (D.B. Weldon)",
+  "abbr": "WL",
+  "lat": 43.00800458152747,
+  "lon": -81.27550327295427,
+  "events": [
+   {
+    "year": 1968,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1998,
+    "label": "Alterations"
+   },
+   {
+    "year": 2003,
+    "label": "Archive Addition"
+   }
+  ],
+  "area_sqft": 255363
+ },
+ {
+  "name": "Western Alumni Stadium",
+  "abbr": "WAS",
+  "lat": 43.00072733637724,
+  "lon": -81.27395582918265,
+  "events": [
+   {
+    "year": 1999,
+    "label": "JW Little Building"
+   },
+   {
+    "year": 1999,
+    "label": "Track Storage"
+   },
+   {
+    "year": 1999,
+    "label": "Football Storage"
+   },
+   {
+    "year": 1999,
+    "label": "Washroom Building"
+   },
+   {
+    "year": 1999,
+    "label": "Media Booth 2006 2nd Floor Addition"
+   }
+  ],
+  "area_sqft": 31455
+ },
+ {
+  "name": "West Valley Building",
+  "abbr": "WVB",
+  "lat": 43.01153860022903,
+  "lon": -81.27609381228442,
+  "events": [
+   {
+    "year": 2003,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 51447
+ },
+ {
+  "name": "Western Centre for Public Health & Family Medicine",
+  "abbr": "PHFM",
+  "lat": 43.01498602984149,
+  "lon": -81.27054186731992,
+  "events": [
+   {
+    "year": 2012,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 70675
+ },
+ {
+  "name": "Western Interdisciplinary Research Building",
+  "abbr": "WIRB",
+  "lat": 43.011654106595394,
+  "lon": -81.27126773094895,
+  "events": [
+   {
+    "year": 2018,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 130620
+ },
+ {
+  "name": "Western Science Centre (Laurene O. Paterson)",
+  "abbr": "WSC",
+  "lat": 43.01030011462657,
+  "lon": -81.27108942007943,
+  "events": [
+   {
+    "year": 1991,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 81848
+ },
+ {
+  "name": "Western Student Recreation Centre",
+  "abbr": "WSRC",
+  "lat": 43.00335302121385,
+  "lon": -81.27496008346839,
+  "events": [
+   {
+    "year": 2007,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 163280
+ },
+ {
+  "name": "Western Student Services Building",
+  "abbr": "WSSB",
+  "lat": 43.00838976203776,
+  "lon": -81.27647154227826,
+  "events": [
+   {
+    "year": 2009,
+    "label": "Original Construction 76,185 sq.ft. / 7,078m²"
+   }
+  ],
+  "area_sqft": null
+ },
+ {
+  "name": "Western Tennis Club (Bubble)",
+  "abbr": "WTC",
+  "lat": 43.006639814716685,
+  "lon": -81.26968899323309,
+  "events": [
+   {
+    "year": 1992,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 599
+ },
+ {
+  "name": "Westminster Hall",
+  "abbr": "WH",
+  "lat": 43.00838976203776,
+  "lon": -81.27647154227826,
+  "events": [
+   {
+    "year": 2007,
+    "label": "Student Services"
+   }
+  ],
+  "area_sqft": 59810
+ },
+ {
+  "name": "Alumni House Residence",
+  "abbr": "AHR",
+  "lat": 43.00829713325028,
+  "lon": -81.26242334915732,
+  "events": [
+   {
+    "year": 1985,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 70826
+ },
+ {
+  "name": "Ausable Hall Residence",
+  "abbr": "AUHR",
+  "lat": 43.01251666719768,
+  "lon": -81.27997763566428,
+  "events": [
+   {
+    "year": 1967,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 44457
+ },
+ {
+  "name": "Bayfield Hall Residence",
+  "abbr": "BAHR",
+  "lat": 43.012957310928435,
+  "lon": -81.27896088169216,
+  "events": [
+   {
+    "year": 1967,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 231480
+ },
+ {
+  "name": "Beaver Hall Residence",
+  "abbr": "BHR",
+  "lat": 43.01320723208238,
+  "lon": -81.27983390193747,
+  "events": [
+   {
+    "year": 1967,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 55464
+ },
+ {
+  "name": "Clare Hall Residence",
+  "abbr": "CHR",
+  "lat": 42.99916883987619,
+  "lon": -81.2780423612851,
+  "events": [
+   {
+    "year": 2013,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 131567
+ },
+ {
+  "name": "Delaware Hall Residence",
+  "abbr": "DHR",
+  "lat": 43.01320723208238,
+  "lon": -81.27983390193747,
+  "events": [
+   {
+    "year": 1965,
+    "label": "Original Construction"
+   },
+   {
+    "year": 2017,
+    "label": "Building Renovation"
+   }
+  ],
+  "area_sqft": 174115
+ },
+ {
+  "name": "Elgin Hall Residence",
+  "abbr": "ELHR",
+  "lat": 43.00870053219404,
+  "lon": -81.26382669148599,
+  "events": [
+   {
+    "year": 1998,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 195625
+ },
+ {
+  "name": "Essex Hall Residence",
+  "abbr": "EHR",
+  "lat": 43.001334930619464,
+  "lon": -81.2755826455785,
+  "events": [
+   {
+    "year": 1995,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 211641
+ },
+ {
+  "name": "Lambton Hall Residence",
+  "abbr": "LHR",
+  "lat": 43.013669608881216,
+  "lon": -81.27748360682861,
+  "events": [
+   {
+    "year": 1989,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 157911
+ },
+ {
+  "name": "London Hall Residence",
+  "abbr": "LOHR",
+  "lat": 43.000604292947784,
+  "lon": -81.27584732217126,
+  "events": [
+   {
+    "year": 2004,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 187870
+ },
+ {
+  "name": "Medway Hall Residence",
+  "abbr": "MHR",
+  "lat": 43.00830735973813,
+  "lon": -81.26363127087043,
+  "events": [
+   {
+    "year": 1958,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 125613
+ },
+ {
+  "name": "Ontario Hall Residence",
+  "abbr": "OHR",
+  "lat": 43.000999617073795,
+  "lon": -81.27931903079585,
+  "events": [
+   {
+    "year": 2013,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 367600
+ },
+ {
+  "name": "Perth Hall Residence",
+  "abbr": "PHR",
+  "lat": 43.00013137386861,
+  "lon": -81.27687854244074,
+  "events": [
+   {
+    "year": 2001,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 164763
+ },
+ {
+  "name": "Platt's Lane Estates - Apartments",
+  "abbr": "PLE-A",
+  "lat": 42.99616575415068,
+  "lon": -81.27501177107268,
+  "events": [
+   {
+    "year": 1976,
+    "label": "Apartments 1976 2 Bed Townhouses 1976 3 Bed Townhouses Total"
+   }
+  ],
+  "area_sqft": 447451
+ },
+ {
+  "name": "Platt's Lane Estates - Townhouses",
+  "abbr": "PLE-T",
+  "lat": 42.99616575415068,
+  "lon": -81.27501177107268,
+  "events": [
+   {
+    "year": 1976,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 60951
+ },
+ {
+  "name": "Saugeen-Maitland Hall Residence",
+  "abbr": "SMHR",
+  "lat": 43.011483179780484,
+  "lon": -81.27908458661831,
+  "events": [
+   {
+    "year": 1967,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 308804
+ },
+ {
+  "name": "Sydenham Hall Residence",
+  "abbr": "SYHR",
+  "lat": 43.00785683440314,
+  "lon": -81.26512152709869,
+  "events": [
+   {
+    "year": 1962,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1988,
+    "label": "Loading Dock"
+   },
+   {
+    "year": 2014,
+    "label": "Entrance"
+   }
+  ],
+  "area_sqft": 122807
+ },
+ {
+  "name": "Elginfield Observatory",
+  "abbr": "EO",
+  "lat": 43.200006757752284,
+  "lon": -81.31802769789763,
+  "events": [],
+  "area_sqft": null
+ },
+ {
+  "name": "Fanshawe Boathouse",
+  "abbr": "FB",
+  "lat": 43.04161442503311,
+  "lon": -81.17815428896166,
+  "events": [],
+  "area_sqft": null
+ },
+ {
+  "name": "Gibbons Lodge",
+  "abbr": "GL",
+  "lat": 43.03248207639704,
+  "lon": -81.28318884420734,
+  "events": [
+   {
+    "year": 1931,
+    "label": "Lodge"
+   },
+   {
+    "year": 1961,
+    "label": "Garage"
+   },
+   {
+    "year": 1969,
+    "label": "Change House"
+   }
+  ],
+  "area_sqft": 15053
+ },
+ {
+  "name": "Insurance Research Lab For Better Homes ( 3 Little Pigs )",
+  "abbr": "IRL",
+  "lat": 43.034368354212994,
+  "lon": -81.16351607698768,
+  "events": [
+   {
+    "year": 2006,
+    "label": "Original Construction Cover Building Floor Area: 4,745 sq.ft."
+   }
+  ],
+  "area_sqft": null
+ },
+ {
+  "name": "Spencer Hotel and Conference Centre",
+  "abbr": "SHCC",
+  "lat": 43.018805192082915,
+  "lon": -81.26055070900543,
+  "events": [
+   {
+    "year": 1932,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1955,
+    "label": "Pool Conversion"
+   },
+   {
+    "year": 1976,
+    "label": "NE Addition"
+   },
+   {
+    "year": 1992,
+    "label": "SE Addition"
+   },
+   {
+    "year": 2001,
+    "label": "New Entrance"
+   },
+   {
+    "year": 2006,
+    "label": "Class/Dining Addition"
+   }
+  ],
+  "area_sqft": 132593
+ },
+ {
+  "name": "Museum of Ontario Archaeology",
+  "abbr": "MOA",
+  "lat": 43.01426704380219,
+  "lon": -81.3056866186265,
+  "events": [
+   {
+    "year": 1980,
+    "label": "Original Construction"
+   },
+   {
+    "year": 2011,
+    "label": "West Addition"
+   }
+  ],
+  "area_sqft": 28224
+ },
+ {
+  "name": "The Collider",
+  "abbr": "COL",
+  "lat": 42.95591496875594,
+  "lon": -81.1237918570249,
+  "events": [
+   {
+    "year": 2014,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 27842
+ },
+ {
+  "name": "Fraunhofer Project Centre",
+  "abbr": "FPC",
+  "lat": 42.95704567537495,
+  "lon": -81.12389914537606,
+  "events": [
+   {
+    "year": 2013,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": null
+ },
+ {
+  "name": "Wind Engineering, Energy & Environment",
+  "abbr": "WINDEEE",
+  "lat": 42.95629594187621,
+  "lon": -81.12439161408263,
+  "events": [
+   {
+    "year": 2013,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": null
+ },
+ {
+  "name": "Convergence Centre",
+  "abbr": "CC",
+  "lat": 43.015137193424344,
+  "lon": -81.28049008651807,
+  "events": [
+   {
+    "year": 2008,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 66661
+ },
+ {
+  "name": "Mogenson Building",
+  "abbr": "MOG",
+  "lat": 43.014720898338474,
+  "lon": -81.28090415565164,
+  "events": [
+   {
+    "year": 1993,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 55752
+ },
+ {
+  "name": "National Research Council",
+  "abbr": "NRC",
+  "lat": 43.01600131348184,
+  "lon": -81.27842759029397,
+  "events": [
+   {
+    "year": 1996,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 78715
+ },
+ {
+  "name": "The Stiller Centre",
+  "abbr": "SC",
+  "lat": 43.01674920677797,
+  "lon": -81.27881288414623,
+  "events": [
+   {
+    "year": 2001,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 55752
+ },
+ {
+  "name": "Windermere Manor",
+  "abbr": "WMCC",
+  "lat": 43.01460732442186,
+  "lon": -81.28340058295535,
+  "events": [
+   {
+    "year": 1993,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 20440
+ },
+ {
+  "name": "Environmental Sciences Western Field Station",
+  "abbr": "ESW",
+  "lat": 42.95591496875594,
+  "lon": -81.1237918570249,
+  "events": [
+   {
+    "year": 1988,
+    "label": "ESW Laboratory"
+   },
+   {
+    "year": 1988,
+    "label": "ESW Machine Shop"
+   },
+   {
+    "year": 1988,
+    "label": "ESW Drive Shed"
+   },
+   {
+    "year": 2011,
+    "label": "ESW Storage Bldg"
+   },
+   {
+    "year": 2008,
+    "label": "ICFAR Storage Bldg."
+   },
+   {
+    "year": 2008,
+    "label": "ICFAR Lab"
+   },
+   {
+    "year": 2010,
+    "label": "LIDAR Station Total of"
+   }
+  ],
+  "area_sqft": 41115
+ },
+ {
+  "name": "Institute for Chemicals & Fuels from Alternative Resources",
+  "abbr": "ICFAR",
+  "lat": 43.07549702080866,
+  "lon": -81.33661332467234,
+  "events": [
+   {
+    "year": 1988,
+    "label": "ESW Laboratory"
+   },
+   {
+    "year": 1988,
+    "label": "ESW Machine Shop"
+   },
+   {
+    "year": 1988,
+    "label": "ESW Drive Shed"
+   },
+   {
+    "year": 2011,
+    "label": "ESW Storage Bldg"
+   },
+   {
+    "year": 2008,
+    "label": "ICFAR Storage Bldg."
+   },
+   {
+    "year": 2008,
+    "label": "ICFAR Lab"
+   },
+   {
+    "year": 2010,
+    "label": "LIDAR Station Total of"
+   }
+  ],
+  "area_sqft": 41115
+ },
+ {
+  "name": "Light Detection and Ranging Research Facility",
+  "abbr": "LIDAR",
+  "lat": 43.07549702080866,
+  "lon": -81.33661332467234,
+  "events": [
+   {
+    "year": 1988,
+    "label": "ESW Laboratory"
+   },
+   {
+    "year": 1988,
+    "label": "ESW Machine Shop"
+   },
+   {
+    "year": 1988,
+    "label": "ESW Drive Shed"
+   },
+   {
+    "year": 2011,
+    "label": "ESW Storage Bldg"
+   },
+   {
+    "year": 2008,
+    "label": "ICFAR Storage Bldg."
+   },
+   {
+    "year": 2008,
+    "label": "ICFAR Lab"
+   },
+   {
+    "year": 2010,
+    "label": "LIDAR Station Total of"
+   }
+  ],
+  "area_sqft": 41115
+ },
+ {
+  "name": "Social Science Centre",
+  "abbr": "SSC",
+  "lat": null,
+  "lon": null,
+  "events": [
+   {
+    "year": 1970,
+    "label": "Original Construction"
+   }
+  ],
+  "area_sqft": 376221
+ },
+ {
+  "name": "Thames Hall",
+  "abbr": "TH",
+  "lat": 43.006853,
+  "lon": -81.274484,
+  "events": [
+   {
+    "year": 1948,
+    "label": "Original Construction"
+   },
+   {
+    "year": 2022,
+    "label": "Building Renovation"
+   }
+  ],
+  "area_sqft": 92680
+ },
+ {
+  "name": "University College",
+  "abbr": "UC",
+  "lat": null,
+  "lon": null,
+  "events": [
+   {
+    "year": 1922,
+    "label": "Original Construction"
+   },
+   {
+    "year": 1962,
+    "label": "West Addition"
+   },
+   {
+    "year": 1967,
+    "label": "North Addition"
+   },
+   {
+    "year": 2018,
+    "label": "Building Renovation"
+   }
+  ],
+  "area_sqft": 92680
+ }
+]

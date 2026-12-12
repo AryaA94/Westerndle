@@ -20,8 +20,10 @@ def test_fields_are_sane():
     for b in BUILDINGS:
         assert 42.99 < b["lat"] < 43.03 and -81.30 < b["lon"] < -81.25, b["id"]
         assert b["zone"] in ZONES, b["id"]
-        assert 1870 <= b["year_built"] <= 2030, b["id"]
-        assert 1 <= b["floors"] <= 30, b["id"]
+        if b.get("year_built") is not None:
+            assert 1870 <= b["year_built"] <= 2030, b["id"]
+        if b.get("size_sqft") is not None:
+            assert 1_000 <= b["size_sqft"] <= 1_000_000, b["id"]
 
 
 def test_photos_exist_and_are_credited():
@@ -92,3 +94,15 @@ def test_buildings_are_not_stacked_on_top_of_each_other():
     for i, a in enumerate(BUILDINGS):
         for b in BUILDINGS[i + 1 :]:
             assert haversine_m(a["lat"], a["lon"], b["lat"], b["lon"]) > 15, f"{a['id']} and {b['id']} are within 15 m"
+
+
+def test_every_year_and_size_has_a_source():
+    """A number in the data must say where it came from; a building without a source has no number."""
+    for b in BUILDINGS:
+        has_data = b.get("year_built") is not None or b.get("size_sqft") is not None
+        assert has_data == bool(b.get("sources", {}).get("year_size", "").startswith("https://")), b["id"]
+
+
+def test_enough_buildings_can_be_answers():
+    ready = [b for b in BUILDINGS if b.get("year_built") is not None and b.get("size_sqft") is not None]
+    assert len(ready) >= 50

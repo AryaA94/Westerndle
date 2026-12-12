@@ -5,7 +5,7 @@ import type { Feedback } from "./types";
 const fb = (z: "correct" | "close" | "wrong", correct = false): Feedback => ({
   buildingId: "x", name: "Secret Hall", correct,
   zone: { value: "Core", match: z }, category: { value: "Academic", match: "wrong" },
-  yearBuilt: { value: 1960, match: "close", hint: "higher" }, floors: { value: 4, match: "correct", hint: null },
+  yearBuilt: { value: 1960, match: "close", hint: "higher" }, size: { value: 40000, match: "correct", hint: null },
   distanceM: 100, direction: "N", proximity: 90, photo: null, lat: 43, lon: -81,
 });
 

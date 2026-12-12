@@ -128,7 +128,7 @@
       "source": "https://commons.wikimedia.org/wiki/File:Saugeen-Maitland_Hall.jpg"
     },
     {
-      "building": "msh",
+      "building": "medway",
       "file": "Medway Quad.JPG",
       "author": "Philip Rees",
       "licence": "CC BY-SA 3.0",
@@ -179,14 +179,6 @@
       ]
     },
     {
-      "building": "taylor",
-      "file": "Tayloruwo.jpg",
-      "author": "Tarekmech",
-      "licence": "CC BY-SA 3.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Tayloruwo.jpg",
-      "photo_mode": false
-    },
-    {
       "building": "law",
       "file": "WesternLawBldg.jpg",
       "author": "Mikerussell",
@@ -196,6 +188,13 @@
         0.85,
         0.42
       ]
+    },
+    {
+      "building": "sydenham",
+      "file": "Sydenham Quad.JPG",
+      "author": "Philip Rees",
+      "licence": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sydenham_Quad.JPG"
     }
   ]
 }

@@ -192,6 +192,7 @@ const SQUARE: Record<Match, string> = {
   correct: "bg-white",
   close: "bg-close",
   wrong: "bg-white/15",
+  unknown: "bg-white/5",
 };
 
 /** Your guesses as a grid of coloured squares, like a share card. Empty slots before you've played. */
@@ -205,7 +206,7 @@ function ResultGrid({ game }: { game?: GameState }) {
     >
       {Array.from({ length: rows }, (_, r) => {
         const g = game?.guesses[r];
-        const cells: (Match | null)[] = g ? [g.zone.match, g.category.match, g.yearBuilt.match, g.floors.match] : [null, null, null, null];
+        const cells: (Match | null)[] = g ? [g.zone.match, g.category.match, g.yearBuilt.match, g.size.match] : [null, null, null, null];
         return cells.map((m, c) => (
           <span
             key={`${r}-${c}`}

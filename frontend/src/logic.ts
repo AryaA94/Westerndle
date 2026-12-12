@@ -1,6 +1,6 @@
 import type { BuildingName, DailyMode, Feedback, Match, StreakRun } from "./types";
 
-const EMOJI: Record<Match, string> = { correct: "🟪", close: "🟨", wrong: "⬜" };
+const EMOJI: Record<Match, string> = { correct: "🟪", close: "🟨", wrong: "⬜", unknown: "⬛" };
 
 export const ARROWS: Record<string, string> = {
   N: "⬆️", NE: "↗️", E: "➡️", SE: "↘️", S: "⬇️", SW: "↙️", W: "⬅️", NW: "↖️",
@@ -23,7 +23,7 @@ export function shareText(opts: {
   const title = `Westerndle ${photo ? "📷 " : ""}#${puzzle}`;
   const score = won ? `${guesses.length}/${maxGuesses}` : `X/${maxGuesses}`;
   const rows = guesses.map((g) => {
-    const tiles = [g.zone.match, g.category.match, g.yearBuilt.match, g.floors.match].map((m) => EMOJI[m]).join("");
+    const tiles = [g.zone.match, g.category.match, g.yearBuilt.match, g.size.match].map((m) => EMOJI[m]).join("");
     const where = g.correct ? "🎓" : `${ARROWS[g.direction ?? "N"]} ${formatDistance(g.distanceM)}`;
     return `${tiles} ${where}`;
   });
@@ -89,6 +89,11 @@ export function finishStreakRound(run: StreakRun, answerId: string, won: boolean
   // Only the recent past matters for avoiding repeats, so don't let the list grow forever.
   const seen = [...run.seen, answerId].slice(-200);
   return { ...run, current, best: Math.max(run.best, current), seen, over: !won };
+}
+
+/** Gross floor area for a tile: 76,226 -> "76k ft²". */
+export function formatSize(sqft: number): string {
+  return sqft >= 10_000 ? `${Math.round(sqft / 1000)}k ft²` : `${sqft.toLocaleString("en-CA")} ft²`;
 }
 
 export function formatDistance(m: number): string {

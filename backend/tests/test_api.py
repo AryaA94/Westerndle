@@ -40,7 +40,7 @@ def test_guess_feedback_shape(client):
     r = client.post("/api/guess", json={"mode": "daily", "puzzle": today(), "buildingId": "uc"})
     assert r.status_code == 200
     body = r.json()
-    for key in ("zone", "category", "yearBuilt", "floors", "distanceM", "direction", "proximity"):
+    for key in ("zone", "category", "yearBuilt", "size", "distanceM", "direction", "proximity"):
         assert key in body
 
 
@@ -161,8 +161,9 @@ def test_yesterday_reveals_the_previous_answer(client):
 
     y = client.get("/api/yesterday").json()
     assert y["puzzle"] == today() - 1
-    ids = [b["id"] for b in client.get("/api/buildings").json()]
-    assert y["id"] == pz.daily_answer_id(pz.date_for_puzzle(today() - 1), ids, _secret())
+    # Only buildings with a verified year and size are in the answer pool.
+    pool = client.app.state.eligible_ids
+    assert y["id"] == pz.daily_answer_id(pz.date_for_puzzle(today() - 1), pool, _secret())
     assert y["name"]
 
 

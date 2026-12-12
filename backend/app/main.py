@@ -98,7 +98,7 @@ def _secret() -> str:
 
 
 def _to_building(r: BuildingRow) -> Building:
-    return Building(r.id, r.name, r.lat, r.lon, r.zone, r.category, r.year_built, r.floors)
+    return Building(r.id, r.name, r.lat, r.lon, r.zone, r.category, r.year_built, r.size_sqft)
 
 
 def create_app(
@@ -124,6 +124,10 @@ def create_app(
             for i in app.state.photo_ids
             if app.state.buildings[i].photo_mode and ph.width(photo_dir / app.state.buildings[i].photo) >= ph.MIN_WIDTH
         ]
+        # Only buildings with a verified year and size can be an answer, so every clue is trustworthy.
+        app.state.eligible_ids = sorted(
+            r.id for r in app.state.buildings.values() if r.year_built is not None and r.size_sqft is not None
+        )
         app.state.answers = {}  # (mode, puzzle) -> building id, mirrors daily_answers
         yield
         engine.dispose()
@@ -175,10 +179,11 @@ def create_app(
         return answer
 
     def daily_answer_id(request: Request, puzzle: int) -> str:
-        return pinned_answer("daily", puzzle, sorted(buildings(request)), _secret())
+        return pinned_answer("daily", puzzle, request.app.state.eligible_ids, _secret())
 
     def photo_answer_id(request: Request, puzzle: int) -> str:
-        ids = request.app.state.photo_mode_ids
+        eligible = set(request.app.state.eligible_ids)
+        ids = [i for i in request.app.state.photo_mode_ids if i in eligible]
         if not ids:
             raise HTTPException(404, "photo mode isn't available: no building photos are installed")
         # Its own schedule (a different seed), so it doesn't follow the classic puzzle's order.
@@ -228,7 +233,7 @@ def create_app(
     def new_practice(request: Request, body: PracticeIn | None = None):
         """Start a random round (practice or endless). The answer travels in a signed token."""
         body = body or PracticeIn()
-        ids = list(buildings(request))
+        ids = request.app.state.eligible_ids
         fresh = [i for i in ids if i not in set(body.exclude)] or ids  # start over once all are used
         answer = random.choice(fresh)
         return {

@@ -28,8 +28,8 @@ class BuildingRow(Base):
     lon: Mapped[float] = mapped_column(Float)
     zone: Mapped[str] = mapped_column(String(32))
     category: Mapped[str] = mapped_column(String(32))
-    year_built: Mapped[int] = mapped_column(Integer)
-    floors: Mapped[int] = mapped_column(Integer)
+    year_built: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    size_sqft: Mapped[int | None] = mapped_column(Integer, nullable=True)
     photo: Mapped[str | None] = mapped_column(String(255), nullable=True)
     # Photographer and licence, shown under the photo (required by CC licences).
     photo_credit: Mapped[str | None] = mapped_column(String(255), nullable=True)
@@ -102,8 +102,8 @@ def init_db(engine, data_file: Path = DATA_FILE) -> None:
                 lon=b["lon"],
                 zone=b["zone"],
                 category=b["category"],
-                year_built=b["year_built"],
-                floors=b["floors"],
+                year_built=b.get("year_built"),
+                size_sqft=b.get("size_sqft"),
                 photo=b.get("photo"),
                 photo_credit=b.get("photo_credit"),
                 photo_source=b.get("photo_source"),
