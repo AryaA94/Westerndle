@@ -166,6 +166,21 @@ class ScoreRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
+class FeedbackRow(Base):
+    """A message from a player through the in-app feedback form."""
+
+    __tablename__ = "feedback"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    category: Mapped[str] = mapped_column(String(16))  # bug | data | idea | other
+    message: Mapped[str] = mapped_column(String(2000))
+    contact: Mapped[str | None] = mapped_column(String(255), nullable=True)  # only if the player offered one
+    context: Mapped[dict] = mapped_column(JSON, default=dict)  # which screen and puzzle they were on
+    user_agent: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+
+
 class ImportedStatsRow(Base):
     """Streaks and stats a player had saved in their browser before signing in. One import per user."""
 

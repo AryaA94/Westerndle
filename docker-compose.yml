@@ -18,6 +18,7 @@ services:
       DATABASE_URL: postgresql://westerndle:westerndle@db:5432/westerndle
       # Set a real secret in production: it decides the daily order.
       WESTERNDLE_SECRET: ${WESTERNDLE_SECRET:-change-me}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-888826951130-up0i05pcvo4i21nj5oomhj6b0m6be9oh.apps.googleusercontent.com}
     depends_on:
       db: { condition: service_healthy }

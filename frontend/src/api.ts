@@ -1,4 +1,4 @@
-import type { Answer, BuildingName, Clue, DailyMeta, DailyMode, Feedback, GlobalStats, Mode, ServerGame, ServerStats, User, Yesterday } from "./types";
+import type { Answer, BuildingName, Clue, DailyMeta, DailyMode, Feedback, GlobalStats, Mode, ServerGame, ServerStats, User, Yesterday, AdminFeedback } from "./types";
 
 /** An error from the server that keeps its status and body (a 409 carries the game as the server has it). */
 export class ApiError extends Error {
@@ -44,13 +44,16 @@ export const api = {
   photoUrl: (puzzle: number, level: number, levels: number) => `/api/photo/${puzzle}/${level}?of=${levels}`,
   // Accounts. Cookies are sent automatically: the API is on the same site as the page.
   authConfig: () => call<{ googleClientId: string | null }>("/auth/config"),
-  me: () => call<{ user: User | null; imported: boolean }>("/me"),
-  signIn: (credential: string) => post<{ user: User; imported: boolean }>("/auth/google", { credential }),
+  me: () => call<{ user: User | null; imported: boolean; isAdmin?: boolean }>("/me"),
+  signIn: (credential: string) => post<{ user: User; imported: boolean; isAdmin?: boolean }>("/auth/google", { credential }),
   signOut: () => post<{ ok: boolean }>("/auth/logout"),
   // Daily and photo games are held by the server for everyone (a guest cookie identifies guests).
   games: () => call<{ puzzle: number; games: Partial<Record<DailyMode, ServerGame>> }>("/games"),
   playGuess: (mode: DailyMode, puzzle: number, buildingId: string) => post<ServerGame>(`/games/${mode}/guess`, { puzzle, buildingId }),
   playHint: (mode: DailyMode, puzzle: number) => post<ServerGame>(`/games/${mode}/hint`, { puzzle }),
   myStats: () => call<{ daily: ServerStats; photo: ServerStats; endlessBest: number; imported: boolean }>("/me/stats"),
+  sendFeedback: (body: { category: string; message: string; contact: string | null; replyToAccount: boolean; context: Record<string, string | number | null>; website: string }) =>
+    post<{ ok: boolean }>("/feedback", { category: body.category, message: body.message, contact: body.contact, reply_to_account: body.replyToAccount, context: body.context, website: body.website }),
+  adminFeedback: () => call<AdminFeedback[]>("/admin/feedback"),
   importStats: (payload: unknown) => post<{ ok: boolean }>("/me/import", payload),
 };

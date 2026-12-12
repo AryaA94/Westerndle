@@ -22,9 +22,10 @@ export function Landing(props: {
   onPlay: (mode: Mode) => void;
   onHelp: () => void;
   onStats: () => void;
+  onFeedback: () => void;
   account?: React.ReactNode;
 }) {
-  const { daily, dailyGame, photoGame, run, challenge, onDismissChallenge, onPlay, onHelp, onStats, account } = props;
+  const { daily, dailyGame, photoGame, run, challenge, onDismissChallenge, onPlay, onHelp, onStats, onFeedback, account } = props;
   const countdown = useCountdown();
   const [yesterday, setYesterday] = useState<Yesterday | null>(null);
   useEffect(() => {
@@ -177,7 +178,7 @@ export function Landing(props: {
           )}
         </div>
 
-        <p className="mt-10 text-center text-xs text-silver">Fan-made · not affiliated with Western University</p>
+        <p className="mt-10 text-center text-xs text-silver">Fan-made · not affiliated with Western University · <button onClick={onFeedback} className="underline">Send feedback</button></p>
       </div>
     </div>
   );

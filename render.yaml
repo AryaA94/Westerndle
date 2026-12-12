@@ -21,3 +21,7 @@ services:
       # Add https://westerndle.onrender.com as an Authorized JavaScript origin for it in Google Cloud Console.
       - key: GOOGLE_CLIENT_ID
         value: 888826951130-up0i05pcvo4i21nj5oomhj6b0m6be9oh.apps.googleusercontent.com
+      # Comma-separated emails allowed to read the feedback inbox. Set it in the Render dashboard
+      # (never in this file), so no address ends up in the public repo.
+      - key: ADMIN_EMAILS
+        sync: false

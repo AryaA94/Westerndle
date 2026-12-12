@@ -51,9 +51,10 @@ export function AccountModal(props: {
   note?: string;
   onCredential: (credential: string) => Promise<void>;
   onSignOut: () => void;
+  onInbox?: () => void;
   onClose: () => void;
 }) {
-  const { clientId, user, note, onCredential, onSignOut, onClose } = props;
+  const { clientId, user, note, onCredential, onSignOut, onInbox, onClose } = props;
   const box = useRef<HTMLDivElement>(null);
   const latest = useRef(onCredential);
   latest.current = onCredential;
@@ -90,6 +91,9 @@ export function AccountModal(props: {
           </div>
           <p>Your daily and photo results are saved to your account, and a game in progress follows you to other devices.</p>
           {note && <p className="rounded-xl bg-purple-mist p-3 font-semibold text-purple-western dark:bg-white/10 dark:text-purple-200">{note}</p>}
+          {onInbox && (
+            <button onClick={onInbox} className="mr-2 rounded-full bg-purple-western px-5 py-2 font-bold text-white">Feedback inbox</button>
+          )}
           <button onClick={onSignOut} className="rounded-full border-2 border-purple-western px-5 py-2 font-bold text-purple-western hover:bg-purple-mist dark:border-purple-300 dark:text-purple-200 dark:hover:bg-white/10">
             Sign out
           </button>

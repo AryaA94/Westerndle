@@ -120,6 +120,17 @@ export interface GameState {
   clues?: Clue[];
 }
 
+export interface AdminFeedback {
+  id: number;
+  category: string;
+  message: string;
+  contact: string | null;
+  context: Record<string, string | number | null> | null;
+  from: string | null;
+  createdAt: string;
+  userAgent: string | null;
+}
+
 export interface User {
   name: string | null;
   email: string;

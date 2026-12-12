@@ -155,6 +155,11 @@ def _cookie_secure(request: Request) -> bool:
     return request.url.scheme == "https" or request.headers.get("x-forwarded-proto", "").split(",")[0].strip() == "https"
 
 
+def is_admin(request: Request, user: UserRow | None) -> bool:
+    """Admins are the Google emails listed in ADMIN_EMAILS (the feedback inbox is theirs alone)."""
+    return user is not None and user.email.lower() in request.app.state.admin_emails
+
+
 def _user_json(u: UserRow) -> dict:
     return {"name": u.name, "email": u.email, "picture": u.picture}
 
@@ -263,7 +268,7 @@ def register_accounts(app, *, Session, client_id: str | None, verify, h) -> None
                                 g.user_id, g.guest_id, g.scored = user.id, None, False
                     for old in s.scalars(select(SessionRow).where(SessionRow.expires_at < now)):
                         s.delete(old)
-                    out = {"user": _user_json(user), "imported": s.scalar(select(ImportedStatsRow.id).where(ImportedStatsRow.user_id == user.id)) is not None}
+                    out = {"user": _user_json(user), "imported": s.scalar(select(ImportedStatsRow.id).where(ImportedStatsRow.user_id == user.id)) is not None, "isAdmin": is_admin(request, user)}
                 break
             except IntegrityError:
                 if attempt == 2:
@@ -286,10 +291,10 @@ def register_accounts(app, *, Session, client_id: str | None, verify, h) -> None
     def me(request: Request):
         user = session_user(request, Session)
         if user is None:
-            return {"user": None, "imported": False}
+            return {"user": None, "imported": False, "isAdmin": False}
         with Session() as s:
             imported = s.scalar(select(ImportedStatsRow.id).where(ImportedStatsRow.user_id == user.id)) is not None
-        return {"user": _user_json(user), "imported": imported}
+        return {"user": _user_json(user), "imported": imported, "isAdmin": is_admin(request, user)}
 
     # -- games (guests and signed-in players alike)
 

@@ -27,18 +27,19 @@ from . import photo as ph
 from sqlalchemy.exc import IntegrityError
 
 from .db import DATA_FILE, FACTS_FILE, PHOTO_DIR, BuildingRow, DailyAnswerRow, PlayRow, init_db, make_engine, play_stats, session_factory
+from .feedback import register_feedback
 from .game import Building, score_guess
 
 # Guesses per game. The photo puzzle gets fewer: the picture is itself a big clue.
 DAILY_GUESSES = 7
-PHOTO_GUESSES = 6
+PHOTO_GUESSES = 5
 # Endless mode: buildings back to back, fewer guesses each; a miss ends the run.
 STREAK_GUESSES = 3
 # The most any mode allows; saved games from before the limits changed may use up to 8.
 MAX_GUESSES = 8
 # The first-letter hint unlocks once this many guesses have missed (no hint in endless).
 HINT_AFTER = 5
-PHOTO_HINT_AFTER = 4
+PHOTO_HINT_AFTER = 3
 
 # Free clues for the classic game, so the first guess isn't a blind shot.
 # (guesses needed, key, label); each unlocks once that many guesses are made.
@@ -106,6 +107,7 @@ def create_app(
     facts_file: Path = FACTS_FILE,
     google_client_id: str | None = None,
     google_verifier=None,
+    admin_emails: str | None = None,
 ) -> FastAPI:
     engine = make_engine(database_url)
 
@@ -369,6 +371,9 @@ def create_app(
         ),
     )
     app.state.Session = Session
+    # Who can read the feedback inbox: a comma-separated list of Google emails, set in the environment, never in code.
+    app.state.admin_emails = {e.strip().lower() for e in (admin_emails if admin_emails is not None else os.environ.get("ADMIN_EMAILS", "")).split(",") if e.strip()}
+    register_feedback(app, Session)
     # For tests and scripts: today's answer for a mode, without a request.
     app.state.answer_id = lambda mode, puzzle: answer_for(SimpleNamespace(app=app), mode, puzzle, None).id
 

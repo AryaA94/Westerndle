@@ -8,8 +8,8 @@ and the distance and compass direction to the answer.
 - **Daily mode**: one building per day, 7 guesses, rolling over at midnight London, ON time. It tracks
   your streaks and win %, and shows how everyone else did.
 - **📷 Photo mode**: a second daily puzzle that starts on a blurry close-up of
-  a building and zooms out with every wrong guess. 6 guesses, with the
-  first-letter hint after 4.
+  a building and zooms out with every wrong guess. 5 guesses, with the
+  first-letter hint after 3.
 - **🔥 Endless mode**: buildings back to back with 3 guesses each and a new
   clue after every miss, no repeats within a run. One miss ends the run; your
   best streak is saved.
@@ -134,6 +134,10 @@ cd frontend && npm install && npm run build   # serves at http://localhost:8000
 
 Or use `npm run dev` for http://localhost:5173, which proxies `/api` to port 8000.
 Without `GOOGLE_CLIENT_ID` the sign-in button is hidden.
+
+## Feedback
+
+Players can send feedback from the footer ("Send feedback"): a bug, wrong building info, an idea, or other. Messages are stored in the `feedback` table with the screen and puzzle they were sent from, and optionally a contact or the signed-in account's email. A hidden honeypot field and a limit of 5 messages per hour per sender keep spam down. Emails listed in the `ADMIN_EMAILS` environment variable (comma-separated; set it in the Render dashboard, never in the repo) see a "Feedback inbox" button in their account window.
 
 ## Put it online (free)
 

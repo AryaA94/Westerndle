@@ -9,6 +9,7 @@ import { Header } from "./components/Header";
 import { MysteryCard } from "./components/MysteryCard";
 import { PhotoCard } from "./components/PhotoCard";
 import { HelpModal } from "./components/HelpModal";
+import { FeedbackInbox, FeedbackModal } from "./components/FeedbackModal";
 import { Landing } from "./components/Landing";
 import { StatsModal } from "./components/StatsModal";
 import { applyResult, finishStreakRound, parseChallenge, streakExclude, type Challenge } from "./logic";
@@ -27,6 +28,8 @@ function toGameState(sg: ServerGame): GameState {
 export default function App() {
   const [buildings, setBuildings] = useState<BuildingName[]>([]);
   const [daily, setDaily] = useState<DailyMeta>();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [inboxOpen, setInboxOpen] = useState(false);
   const [screen, setScreen] = useState<"menu" | "play">("menu");
   const [mode, setMode] = useState<Mode>("daily");
   const [run, setRun] = useState<StreakRun>(() => storage.streak());
@@ -272,10 +275,13 @@ export default function App() {
             setServerStats(undefined);
             setAccountOpen(false);
           }}
+          onInbox={account.isAdmin ? () => { setAccountOpen(false); setInboxOpen(true); } : undefined}
           onClose={() => setAccountOpen(false)}
         />
       )}
-      {modal === "help" && <HelpModal maxGuesses={daily?.maxGuesses ?? 7} photoGuesses={daily?.photoMaxGuesses ?? 6} onClose={closeModal} />}
+      {modal === "help" && <HelpModal maxGuesses={daily?.maxGuesses ?? 7} photoGuesses={daily?.photoMaxGuesses ?? 5} onClose={closeModal} />}
+      {feedbackOpen && <FeedbackModal user={user} context={{ screen, mode: game?.mode ?? null, puzzle: game?.puzzle ?? null }} onClose={() => setFeedbackOpen(false)} />}
+      {inboxOpen && <FeedbackInbox onClose={() => setInboxOpen(false)} />}
       {modal === "stats" && (
         <StatsModal title={statsMode === "photo" ? "Photo stats" : "Your stats"} stats={mine ?? storage.stats(statsMode, statsGuesses)}
           maxGuesses={statsGuesses}
@@ -290,6 +296,7 @@ export default function App() {
     return (
       <>
         <Landing
+          onFeedback={() => setFeedbackOpen(true)}
           daily={daily}
           dailyGame={statusGame("daily")}
           photoGame={statusGame("photo")}
@@ -381,7 +388,7 @@ export default function App() {
         {!game && error && <p role="alert" className="rounded-lg bg-red-100 px-4 py-2 text-sm text-red-800">{error}</p>}
       </main>
 
-      <footer className="pb-8 text-center text-xs text-silver">Fan-made · not affiliated with Western University</footer>
+      <footer className="pb-8 text-center text-xs text-silver">Fan-made · not affiliated with Western University · <button onClick={() => setFeedbackOpen(true)} className="underline">Send feedback</button></footer>
 
       {modals}
     </div>
