@@ -4,6 +4,7 @@ import { CHALLENGE_TEXT, challengeUrl, compareChallenge, shareText, streakShareT
 import { copyImage, dailyCard, downloadImage, renderCard, shareAbilities, shareImage, streakCard } from "../shareCard";
 import type { GameState, GlobalStats, StreakRun } from "../types";
 import { Distribution } from "./StatsModal";
+import { Facts } from "./Facts";
 import { useCountdown } from "../useCountdown";
 
 // Leaflet is only needed once a game ends, so keep it out of the first page load.
@@ -153,6 +154,7 @@ export function EndCard(props: { game: GameState; run?: StreakRun; challenge?: C
           )}
         </figure>
       )}
+      {answer && <Facts answer={answer} />}
       {answer && (
         <div className="mt-3 bg-white/10 text-neutral-900 rounded-lg">
           <Suspense fallback={<div className="h-64" />}>

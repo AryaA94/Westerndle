@@ -46,6 +46,19 @@ export interface Feedback {
   lon: number;
 }
 
+/** A fact about a building with the document it came from. */
+export interface Fact {
+  text: string;
+  source: { title: string; url: string };
+}
+
+/** A story students tell. Not verified, and always shown that way. */
+export interface Lore {
+  text: string;
+  heard: string;
+  url: string | null;
+}
+
 export interface Answer {
   id: string;
   name: string;
@@ -54,6 +67,9 @@ export interface Answer {
   photo: string | null;
   photoCredit: string | null;
   photoSource: string | null;
+  /** Games saved before facts existed won't have these. */
+  facts?: Fact[];
+  lore?: Lore[];
 }
 
 /** A free clue about the answer; value is null until enough guesses are made. */

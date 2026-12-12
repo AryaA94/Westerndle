@@ -226,3 +226,34 @@ def test_unknown_api_path_is_404_not_the_web_page(tmp_path):
         assert c.get("/api/showcase").status_code == 404
         assert c.get("/").text == "<html>app</html>"
         assert c.get("/some/page").text == "<html>app</html>"  # the app's own routes still load
+
+
+def test_reveal_includes_facts_with_sources_but_guess_does_not(client):
+    answer = find_daily_answer(client)
+    guess = client.post("/api/guess", json={"mode": "daily", "puzzle": today(), "buildingId": answer}).json()
+    assert "facts" not in guess and "lore" not in guess
+    r = client.post("/api/reveal", json={"mode": "daily", "puzzle": today(), "guesses": DAILY_GUESSES}).json()
+    assert isinstance(r["facts"], list) and isinstance(r["lore"], list)
+    for f in r["facts"]:
+        assert f["text"] and f["source"]["url"].startswith("https://")
+
+
+def test_facts_come_from_the_facts_file(tmp_path):
+    import json
+
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    facts = tmp_path / "facts.json"
+    facts.write_text(json.dumps({
+        "sources": {"s": {"title": "A source", "url": "https://example.test/s"}},
+        "facts": {"uc": [{"text": "A fact.", "source": "s"}, {"text": "Orphan.", "source": "missing"}]},
+        "lore": {"uc": [{"text": "A story.", "heard": "Heard around campus"}]},
+    }))
+    app = create_app(f"sqlite:///{tmp_path}/t.db", static_dir=tmp_path / "x", photo_dir=tmp_path / "x", facts_file=facts)
+    with TestClient(app) as c:
+        app.state.answers[("daily", today())] = "uc"  # make University College today's answer
+        r = c.post("/api/reveal", json={"mode": "daily", "puzzle": today(), "guesses": DAILY_GUESSES}).json()
+        assert r["facts"] == [{"text": "A fact.", "source": {"title": "A source", "url": "https://example.test/s"}}]  # unsourced fact dropped
+        assert r["lore"] == [{"text": "A story.", "heard": "Heard around campus", "url": None}]

@@ -106,3 +106,31 @@ def test_every_year_and_size_has_a_source():
 def test_enough_buildings_can_be_answers():
     ready = [b for b in BUILDINGS if b.get("year_built") is not None and b.get("size_sqft") is not None]
     assert len(ready) >= 50
+
+
+FACTS = json.loads((DATA_FILE.parent / "facts.json").read_text())
+
+
+def test_every_fact_names_a_real_source_and_building():
+    ids = {b["id"] for b in BUILDINGS}
+    for building, items in FACTS["facts"].items():
+        assert building in ids, building
+        for f in items:
+            assert f["text"].strip() and f["source"] in FACTS["sources"], (building, f)
+    for src in FACTS["sources"].values():
+        assert src["title"] and src["url"].startswith("https://")
+
+
+def test_facts_dont_state_a_construction_year_that_could_contradict_the_data():
+    """The Built tile shows Western's official year; a fact with another 'built in' year would confuse players."""
+    import re
+
+    for building, items in FACTS["facts"].items():
+        for f in items:
+            assert not re.search(r"\b(?:built|constructed|completed|opened)\b[^.]{0,20}\b(?:18|19|20)\d{2}\b", f["text"], re.I), (building, f["text"])
+
+
+def test_student_lore_is_labelled_and_attributed():
+    for building, items in FACTS.get("lore", {}).items():
+        for x in items:
+            assert x["text"].strip() and x["heard"].strip(), (building, x)

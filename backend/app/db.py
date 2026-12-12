@@ -12,6 +12,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sess
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "buildings.json"
 PHOTO_DIR = DATA_FILE.parent / "photos"
+FACTS_FILE = DATA_FILE.parent / "facts.json"
 
 
 class Base(DeclarativeBase):

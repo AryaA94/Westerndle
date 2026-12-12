@@ -16,6 +16,15 @@ and the distance and compass direction to the answer.
 - **Clues**: the building's type is shown from the start; its zone unlocks
   after 2 misses, the decade it was built after 4, and its first letter after 5.
 - **Map**: the end screen maps the answer and all your guesses.
+- **Facts**: after a game, a "Did you know?" card shows facts about the building,
+  each with a link to its source (Western's own walking-tour guide). Stories
+  students tell that can't be verified are kept apart in a dashed
+  "Students say · Not verified" card.
+- **Friend challenges**: the shared link carries your score. Whoever opens it
+  sees "A friend got Daily #102 in 4/7. Can you beat that?" and, afterwards,
+  how they did against you.
+- **How to play**: a four-step walkthrough with an example guess, shown on a
+  player's first game.
 - **Share**: a spoiler-free emoji grid, Wordle-style.
 
 *Fan-made. Not affiliated with or endorsed by Western University.*
@@ -146,6 +155,12 @@ takes.
   Building, and the affiliated colleges) the value is `null`: the game shows a
   dashed **?** tile, which tells you nothing, and such a building is never the
   answer. A test requires every year and size to name its source.
+- **Facts** live in `backend/data/facts.json`. Every fact must name a source
+  from the file's `sources` list, a test checks that, and a fact that states a
+  construction year is rejected (the Built tile already shows Western's year).
+  `lore` holds student stories; each needs a `heard` note saying where it
+  circulates, and it's always shown as not verified. Keep it suitable for a
+  university audience.
 - **Floor counts were dropped.** There's no public source for them (Western's
   floor plans are behind a staff login), so the old Floors tile became **Size**.
 - **Type** is the game's own classification by a building's main use, not an

@@ -7,6 +7,7 @@ up all its guesses.
 
 from __future__ import annotations
 
+import json
 import os
 import random
 from contextlib import asynccontextmanager
@@ -23,7 +24,7 @@ from . import puzzle as pz
 from . import photo as ph
 from sqlalchemy.exc import IntegrityError
 
-from .db import DATA_FILE, PHOTO_DIR, BuildingRow, DailyAnswerRow, PlayRow, init_db, make_engine, play_stats, session_factory
+from .db import DATA_FILE, FACTS_FILE, PHOTO_DIR, BuildingRow, DailyAnswerRow, PlayRow, init_db, make_engine, play_stats, session_factory
 from .game import Building, score_guess
 
 # Guesses per game. The photo puzzle gets fewer: the picture is itself a big clue.
@@ -106,6 +107,7 @@ def create_app(
     static_dir: Path | None = None,
     photo_dir: Path = PHOTO_DIR,
     data_file: Path = DATA_FILE,
+    facts_file: Path = FACTS_FILE,
 ) -> FastAPI:
     engine = make_engine(database_url)
 
@@ -128,6 +130,7 @@ def create_app(
         app.state.eligible_ids = sorted(
             r.id for r in app.state.buildings.values() if r.year_built is not None and r.size_sqft is not None
         )
+        app.state.facts_doc = json.loads(facts_file.read_text()) if facts_file.is_file() else {}
         app.state.answers = {}  # (mode, puzzle) -> building id, mirrors daily_answers
         yield
         engine.dispose()
@@ -188,6 +191,17 @@ def create_app(
             raise HTTPException(404, "photo mode isn't available: no building photos are installed")
         # Its own schedule (a different seed), so it doesn't follow the classic puzzle's order.
         return pinned_answer("photo", puzzle, ids, _secret() + ":photo")
+
+    def facts_for(request: Request, building_id: str) -> dict:
+        """Facts (with their sources) and student lore for a building. Only sent once the answer is revealed."""
+        doc = request.app.state.facts_doc
+        sources = doc.get("sources", {})
+        return {
+            "facts": [
+                {"text": f["text"], "source": sources.get(f["source"])} for f in doc.get("facts", {}).get(building_id, []) if f["source"] in sources
+            ],
+            "lore": [{"text": x["text"], "heard": x["heard"], "url": x.get("url")} for x in doc.get("lore", {}).get(building_id, [])],
+        }
 
     def photo_url(b: BuildingRow) -> str | None:
         return f"/api/photos/{b.id}" if b.photo and b.id in app.state.photo_ids else None
@@ -267,7 +281,7 @@ def create_app(
         if body.guesses < max_guesses(body.mode):
             raise HTTPException(403, "keep guessing")
         a = answer_for(request, body.mode, body.puzzle, body.token)
-        return {"id": a.id, "name": a.name, "lat": a.lat, "lon": a.lon, "photo": photo_url(a), "photoCredit": a.photo_credit, "photoSource": a.photo_source}
+        return {"id": a.id, "name": a.name, "lat": a.lat, "lon": a.lon, "photo": photo_url(a), "photoCredit": a.photo_credit, "photoSource": a.photo_source, **facts_for(request, a.id)}
 
     @app.post("/api/clues")
     def clues(body: RevealIn, request: Request):
