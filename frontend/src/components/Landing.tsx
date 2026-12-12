@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useCountdown } from "../useCountdown";
+import { ChallengeBanner } from "./ChallengeBanner";
+import type { Challenge } from "../logic";
 import type { DailyMeta, GameState, Match, Mode, StreakRun, Yesterday } from "../types";
 
 const WORD = "WESTERNDLE";
@@ -15,11 +17,13 @@ export function Landing(props: {
   dailyGame?: GameState;
   photoGame?: GameState;
   run: StreakRun;
+  challenge?: Challenge | null;
+  onDismissChallenge: () => void;
   onPlay: (mode: Mode) => void;
   onHelp: () => void;
   onStats: () => void;
 }) {
-  const { daily, dailyGame, photoGame, run, onPlay, onHelp, onStats } = props;
+  const { daily, dailyGame, photoGame, run, challenge, onDismissChallenge, onPlay, onHelp, onStats } = props;
   const countdown = useCountdown();
   const [yesterday, setYesterday] = useState<Yesterday | null>(null);
   useEffect(() => {
@@ -75,6 +79,16 @@ export function Landing(props: {
             New buildings in <span className="font-mono">{countdown}</span>
           </p>
         </div>
+
+        {challenge && daily && (
+          <ChallengeBanner
+            challenge={challenge}
+            daily={daily}
+            game={challenge.mode === "photo" ? photoGame : dailyGame}
+            onPlay={onPlay}
+            onDismiss={onDismissChallenge}
+          />
+        )}
 
         {/* Board */}
         <div className={`mt-6 grid gap-4 ${daily?.photoMode ? "md:grid-cols-3" : "md:grid-cols-2"}`}>

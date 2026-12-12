@@ -10,7 +10,7 @@ import { PhotoCard } from "./components/PhotoCard";
 import { HelpModal } from "./components/HelpModal";
 import { Landing } from "./components/Landing";
 import { StatsModal } from "./components/StatsModal";
-import { applyResult, finishStreakRound, streakExclude } from "./logic";
+import { applyResult, finishStreakRound, parseChallenge, streakExclude, type Challenge } from "./logic";
 import { celebrate } from "./confetti";
 import { storage } from "./storage";
 import type { BuildingName, Clue, DailyMeta, DailyMode, GameState, Mode, StreakRun } from "./types";
@@ -26,6 +26,11 @@ export default function App() {
   const [error, setError] = useState<string>();
   const [clues, setClues] = useState<Clue[]>([]);
   const [modal, setModal] = useState<"help" | "stats" | null>(null);
+  // A friend's result from a shared link (?c=d102.4). Read once, then tidy the address bar.
+  const [challenge, setChallenge] = useState<Challenge | null>(() => parseChallenge(window.location.search));
+  useEffect(() => {
+    if (window.location.search.includes("c=")) window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   useEffect(() => {
     Promise.all([api.buildings(), api.daily()])
@@ -205,6 +210,8 @@ export default function App() {
           dailyGame={daily && storage.dailyGame("daily", daily.puzzle)}
           photoGame={daily && storage.dailyGame("photo", daily.puzzle)}
           run={run}
+          challenge={challenge}
+          onDismissChallenge={() => setChallenge(null)}
           onPlay={play}
           onHelp={() => setModal("help")}
           onStats={() => setModal("stats")}
@@ -259,6 +266,7 @@ export default function App() {
               <EndCard
                 game={game}
                 run={game.mode === "streak" ? run : undefined}
+                challenge={game.mode !== "streak" && challenge && challenge.mode === game.mode && challenge.puzzle === game.puzzle ? challenge : undefined}
                 onNext={() => nextStreakRound().catch(() => setError("Couldn't start the next round."))}
               />
             )}

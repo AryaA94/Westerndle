@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyResult, emptyStats, finishStreakRound, streakExclude, formatDistance, searchBuildings, shareText, streakShareText } from "./logic";
+import { applyResult, challengeUrl, compareChallenge, emptyStats, finishStreakRound, parseChallenge, streakExclude, formatDistance, searchBuildings, shareText, streakShareText } from "./logic";
 import type { Feedback, StreakRun } from "./types";
 
 const fb = (over: Partial<Feedback>): Feedback => ({
@@ -109,4 +109,25 @@ it("caps the seen list on very long runs", () => {
   for (let i = 0; i < 250; i++) r = finishStreakRound(r, `b${i}`, true);
   expect(r.seen).toHaveLength(200);
   expect(r.current).toBe(250);
+});
+
+describe("friend challenges", () => {
+  it("round-trips a link", () => {
+    expect(challengeUrl("https://w.test", "daily", 102, 4)).toBe("https://w.test/?c=d102.4");
+    expect(parseChallenge("?c=d102.4")).toEqual({ mode: "daily", puzzle: 102, score: 4 });
+    expect(parseChallenge(new URL(challengeUrl("https://w.test", "photo", 7, null)).search)).toEqual({ mode: "photo", puzzle: 7, score: null });
+  });
+  it("ignores anything malformed", () => {
+    for (const bad of ["", "?c=", "?c=d102", "?c=x102.4", "?c=d102.0", "?c=d102.99", "?c=d1.2.3", "?c=d102.4<script>", "?other=d102.4"]) {
+      expect(parseChallenge(bad)).toBeNull();
+    }
+  });
+  it("compares scores, a miss losing to any solve", () => {
+    expect(compareChallenge(3, 4)).toBe("win");
+    expect(compareChallenge(4, 4)).toBe("tie");
+    expect(compareChallenge(5, 4)).toBe("lose");
+    expect(compareChallenge(7, null)).toBe("win");
+    expect(compareChallenge(null, 7)).toBe("lose");
+    expect(compareChallenge(null, null)).toBe("both-missed");
+  });
 });

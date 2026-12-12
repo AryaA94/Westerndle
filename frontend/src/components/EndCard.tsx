@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "../api";
-import { shareText, streakShareText } from "../logic";
+import { CHALLENGE_TEXT, challengeUrl, compareChallenge, shareText, streakShareText, type Challenge } from "../logic";
 import { copyImage, dailyCard, downloadImage, renderCard, shareAbilities, shareImage, streakCard } from "../shareCard";
 import type { GameState, GlobalStats, StreakRun } from "../types";
 import { Distribution } from "./StatsModal";
@@ -9,8 +9,8 @@ import { useCountdown } from "../useCountdown";
 // Leaflet is only needed once a game ends, so keep it out of the first page load.
 const CampusMap = lazy(() => import("./CampusMap"));
 
-export function EndCard(props: { game: GameState; run?: StreakRun; onNext?: () => void }) {
-  const { game, run, onNext } = props;
+export function EndCard(props: { game: GameState; run?: StreakRun; challenge?: Challenge; onNext?: () => void }) {
+  const { game, run, challenge, onNext } = props;
   const won = game.status === "won";
   const answerName = won ? game.guesses[game.guesses.length - 1].name : game.answer?.name;
   const answer = game.answer;
@@ -56,7 +56,8 @@ export function EndCard(props: { game: GameState; run?: StreakRun; onNext?: () =
           guesses: game.guesses,
           won,
           maxGuesses: game.maxGuesses,
-          url: window.location.origin,
+          // The link carries this score, so whoever opens it sees a friend's result to beat.
+          url: game.mode !== "streak" && game.puzzle ? challengeUrl(window.location.origin, game.mode, game.puzzle, won ? game.guesses.length : null) : window.location.origin,
         });
 
   const share = async () => {
@@ -104,6 +105,12 @@ export function EndCard(props: { game: GameState; run?: StreakRun; onNext?: () =
         {won ? `Solved in ${game.guesses.length}/${game.maxGuesses}` : "Out of guesses"}
       </p>
       <h2 className="mt-1 text-2xl font-bold">{answerName}</h2>
+      {challenge && (
+        <p className="mt-2 rounded-xl bg-close px-4 py-2 text-sm font-bold text-purple-deep">
+          🎯 Friend {challenge.score === null ? "missed it" : `got it in ${challenge.score}/${game.maxGuesses}`} · you {won ? `${game.guesses.length}/${game.maxGuesses}` : "missed"}.{" "}
+          {CHALLENGE_TEXT[compareChallenge(won ? game.guesses.length : null, challenge.score)]}
+        </p>
+      )}
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button onClick={share} className="rounded-full bg-white px-5 py-2 font-bold text-purple-western hover:bg-purple-mist">
           {run ? "Share streak" : "Share result"}

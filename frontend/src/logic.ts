@@ -1,4 +1,4 @@
-import type { BuildingName, Feedback, Match, StreakRun } from "./types";
+import type { BuildingName, DailyMode, Feedback, Match, StreakRun } from "./types";
 
 const EMOJI: Record<Match, string> = { correct: "🟪", close: "🟨", wrong: "⬜" };
 
@@ -29,6 +29,43 @@ export function shareText(opts: {
   });
   return [`${title} ${score}`, ...rows, url].join("\n");
 }
+
+/** A friend's result on a daily puzzle, carried in a link. score is null if they missed it. */
+export interface Challenge {
+  mode: DailyMode;
+  puzzle: number;
+  score: number | null;
+}
+
+/** e.g. https://site/?c=d102.4 (daily #102 solved in 4) or ?c=p102.x (photo #102 missed). */
+export function challengeUrl(origin: string, mode: DailyMode, puzzle: number, score: number | null): string {
+  return `${origin}/?c=${mode === "photo" ? "p" : "d"}${puzzle}.${score ?? "x"}`;
+}
+
+export function parseChallenge(search: string): Challenge | null {
+  const m = /^([dp])(\d{1,5})\.(\d{1,2}|x)$/.exec(new URLSearchParams(search).get("c") ?? "");
+  if (!m) return null;
+  const score = m[3] === "x" ? null : Number(m[3]);
+  if (score !== null && (score < 1 || score > 9)) return null;
+  return { mode: m[1] === "p" ? "photo" : "daily", puzzle: Number(m[2]), score };
+}
+
+export type ChallengeResult = "win" | "tie" | "lose" | "both-missed";
+
+/** Compare your guess count with a friend's. A miss is null and always loses to a solve. */
+export function compareChallenge(mine: number | null, theirs: number | null): ChallengeResult {
+  if (mine === null && theirs === null) return "both-missed";
+  if (mine === null) return "lose";
+  if (theirs === null || mine < theirs) return "win";
+  return mine === theirs ? "tie" : "lose";
+}
+
+export const CHALLENGE_TEXT: Record<ChallengeResult, string> = {
+  win: "You beat your friend! 🎉",
+  tie: "A tie! You matched your friend's score.",
+  lose: "Your friend wins this one. Rematch tomorrow?",
+  "both-missed": "Neither of you got it this time.",
+};
 
 /** Share text for an endless run. */
 export function streakShareText(streak: number, best: number, url: string): string {
