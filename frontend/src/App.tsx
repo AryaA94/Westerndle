@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, api } from "./api";
+import { arcadiaToken } from "./arcadia";
+import { ArcadiaBanner } from "./components/ArcadiaBanner";
 import { AccountButton, AccountModal } from "./components/AccountModal";
 import { ClueBar } from "./components/ClueBar";
 import { EndCard } from "./components/EndCard";
@@ -96,6 +98,21 @@ export default function App() {
       .catch(() => {})
       .finally(() => setGamesLoaded(true));
   }, [user, syncTick, daily?.puzzle]);
+
+  // Opened from the Arcadia game hub: link back to it, and make sure a finished daily game has been reported
+  // (normally the server does it the moment the game ends; this covers a failed first attempt or a page opened later).
+  const [arcadiaUrl, setArcadiaUrl] = useState<string | null>(null);
+  const reportedRef = useRef(new Set<number>());
+  useEffect(() => {
+    if (!arcadiaToken()) return;
+    api.arcadiaConfig().then((c) => setArcadiaUrl(c.url)).catch(() => {});
+  }, []);
+  useEffect(() => {
+    const g = serverGames.daily;
+    if (!arcadiaUrl || !arcadiaToken() || !g || g.status === "playing" || reportedRef.current.has(g.puzzle)) return;
+    reportedRef.current.add(g.puzzle);
+    api.arcadiaReport(g.puzzle).catch(() => reportedRef.current.delete(g.puzzle));
+  }, [arcadiaUrl, serverGames]);
 
   // First sign-in: bring over the stats and streaks saved in this browser (the server clamps and marks them imported).
   useEffect(() => {
@@ -315,6 +332,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
+      {arcadiaUrl && arcadiaToken() && <ArcadiaBanner url={arcadiaUrl} />}
       <Header onHome={() => setScreen("menu")} onHelp={() => setModal("help")} onStats={() => setModal("stats")} account={accountButton(headerBtn)} />
 
       <main className="mx-auto max-w-2xl space-y-4 px-4 py-6">

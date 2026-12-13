@@ -1,3 +1,4 @@
+import { arcadiaToken } from "./arcadia";
 import type { Answer, BuildingName, Clue, DailyMeta, DailyMode, Feedback, GlobalStats, Mode, ServerGame, ServerStats, User, Yesterday, AdminFeedback } from "./types";
 
 /** An error from the server that keeps its status and body (a 409 carries the game as the server has it). */
@@ -8,9 +9,10 @@ export class ApiError extends Error {
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  const arcadia = arcadiaToken();
   const res = await fetch(`/api${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
+    headers: { "Content-Type": "application/json", ...(arcadia ? { "X-Arcadia-Token": arcadia } : {}), ...init?.headers },
   });
   if (!res.ok) {
     const detail = await res.json().catch(() => ({}));
@@ -55,5 +57,8 @@ export const api = {
   sendFeedback: (body: { category: string; message: string; contact: string | null; replyToAccount: boolean; context: Record<string, string | number | null>; website: string }) =>
     post<{ ok: boolean }>("/feedback", { category: body.category, message: body.message, contact: body.contact, reply_to_account: body.replyToAccount, context: body.context, website: body.website }),
   adminFeedback: () => call<AdminFeedback[]>("/admin/feedback"),
+  // The Arcadia game hub: where to link back to (null when this server isn't connected), and a resend of a finished game.
+  arcadiaConfig: () => call<{ url: string | null }>("/arcadia/config"),
+  arcadiaReport: (puzzle: number) => post<{ queued: boolean }>("/arcadia/report", { puzzle }),
   importStats: (payload: unknown) => post<{ ok: boolean }>("/me/import", payload),
 };

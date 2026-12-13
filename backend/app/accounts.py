@@ -21,6 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from . import puzzle as pz
+from .arcadia import report_finished
 from .db import GameRow, GuessRow, ImportedStatsRow, PlayRow, ScoreRow, SessionRow, UserRow
 
 COOKIE = "westerndle_session"
@@ -352,6 +353,7 @@ def register_accounts(app, *, Session, client_id: str | None, verify, h) -> None
                 s.rollback()
                 return conflict(request, owner, mode, body.puzzle, "your game changed on another device")
             s.refresh(game)
+            report_finished(request, game, used)  # no-op unless the player came from Arcadia and the game just ended
             return state(request, s, game)
 
     @app.post("/api/games/{mode}/hint")

@@ -135,6 +135,22 @@ cd frontend && npm install && npm run build   # serves at http://localhost:8000
 Or use `npm run dev` for http://localhost:5173, which proxies `/api` to port 8000.
 Without `GOOGLE_CLIENT_ID` the sign-in button is hidden.
 
+## Arcadia game hub (optional)
+
+Westerndle can report finished daily games to the Arcadia game hub so they count on its leaderboards. Nothing changes
+for anyone who doesn't come from Arcadia, and the link is off unless both variables below are set.
+
+- `ARCADIA_URL`: the hub's address, e.g. `https://arcadia-r7vd.onrender.com`.
+- `ARCADIA_PARTNER_KEY`: a long random value, the same one set on the hub as `ARCADIA_PARTNER_KEY_WESTERNDLE`.
+
+How it works: pressing Play on Arcadia opens Westerndle with `?arcadia=<token>`. The page keeps the token, removes it from
+the address bar and sends it back as `X-Arcadia-Token`. When the player's daily game ends the server posts
+`{token, raw (0-7), playKey (date), details}` to `ARCADIA_URL/api/partner/westerndle/score` with the key, retrying for a
+couple of minutes if the hub is waking up. The token only says who is playing (the hub signs it, so Westerndle can't forge
+it); the score never passes through the browser. `POST /api/arcadia/report` resends a finished game and is safe to repeat.
+Photo mode and endless mode aren't reported. Known gap: someone could still learn the answer by playing before
+opening Westerndle from Arcadia, the same gap described under Accounts.
+
 ## Feedback
 
 Players can send feedback from the footer ("Send feedback"): a bug, wrong building info, an idea, or other. Messages are stored in the `feedback` table with the screen and puzzle they were sent from, and optionally a contact or the signed-in account's email. A hidden honeypot field and a limit of 5 messages per hour per sender keep spam down. Emails listed in the `ADMIN_EMAILS` environment variable (comma-separated; set it in the Render dashboard, never in the repo) see a "Feedback inbox" button in their account window.

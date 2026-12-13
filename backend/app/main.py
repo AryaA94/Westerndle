@@ -27,6 +27,7 @@ from . import photo as ph
 from sqlalchemy.exc import IntegrityError
 
 from .db import DATA_FILE, FACTS_FILE, PHOTO_DIR, BuildingRow, DailyAnswerRow, PlayRow, init_db, make_engine, play_stats, session_factory
+from .arcadia import ArcadiaLink, register_arcadia
 from .feedback import register_feedback
 from .game import Building, score_guess
 
@@ -108,6 +109,7 @@ def create_app(
     google_client_id: str | None = None,
     google_verifier=None,
     admin_emails: str | None = None,
+    arcadia: ArcadiaLink | None = None,
 ) -> FastAPI:
     engine = make_engine(database_url)
 
@@ -371,6 +373,10 @@ def create_app(
         ),
     )
     app.state.Session = Session
+    # The Arcadia game hub link: off unless ARCADIA_URL and ARCADIA_PARTNER_KEY are both set.
+    app.state.arcadia = arcadia or ArcadiaLink.from_env()
+    app.state.max_guesses = max_guesses
+    register_arcadia(app, Session, acc.owner_of)
     # Who can read the feedback inbox: a comma-separated list of Google emails, set in the environment, never in code.
     app.state.admin_emails = {e.strip().lower() for e in (admin_emails if admin_emails is not None else os.environ.get("ADMIN_EMAILS", "")).split(",") if e.strip()}
     register_feedback(app, Session)
